@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/table.gd" id="1_02ppr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eotx8"]
+content_margin_left = 24.0
+bg_color = Color(0.13725491, 0.27058825, 0.3882353, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8522"]
+content_margin_left = 24.0
+bg_color = Color(0.09411765, 0.21176471, 0.31764707, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_olh0b"]
+content_margin_left = 24.0
+bg_color = Color(0.1882353, 0.34509805, 0.49019608, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[node name="Table" type="Node2D" unique_id=448022935]
+script = ExtResource("1_02ppr")
+
+[node name="Reset" type="Button" parent="." unique_id=996256563]
+offset_left = 292.0
+offset_top = 25.0
+offset_right = 404.0
+offset_bottom = 71.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_eotx8")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_x8522")
+theme_override_styles/hover = SubResource("StyleBoxFlat_olh0b")
+theme_override_colors/font_color = Color(1, 0.9764706, 0.9137255, 1)
+theme_override_font_sizes/font_size = 17
+text = "Reset"

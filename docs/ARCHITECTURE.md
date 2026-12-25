@@ -12,9 +12,34 @@
 | Session | Track regular turns, both scores, each player’s Off count and any pending kick. Apply each outcome once. |
 | View | Draw the table and paper from simulation coordinates. Show the session state, animate an outcome and relay UI actions. |
 
-Keep simulation and rules callable without a display. One scene-local controller owns the session. Store impulse limits, friction, spin response, damping, rest thresholds, table dimensions and post spacing in a tuning resource.
+The current prototype runs [Football](../scripts/football.gd) at 120 physics ticks per second. It takes a table-space contact point, a launch vector and elapsed time. It has no dependency on pointer events or rendering. The [match scene](../scenes/match.tscn) embeds the practice table and adds the scoreboard and handoff controls. Both players use the same upright portrait view and table transform.
+
+## Tuning
+
+Edit [football_tuning.tres](../resources/football_tuning.tres) in the Godot Inspector. One unit is 1/376 of the table width. Input uses the inverse table transform before measuring velocity. Rendering, hit detection and scoring share the same triangle.
+
+| Control | Default | Meaning |
+|---|---|---|
+| Minimum swipe distance | 8 | Ignore shorter movements, in table units |
+| Minimum / maximum flick speed | 125 / 1350 | Reject slower launches and cap faster ones, in units/s |
+| Flick sensitivity | 25 | Multiply the square root of adjusted gesture speed by this value |
+| Light gain | 0.30 | Scale small movements and blend to full gain at 500 units/s |
+| Strong compression | 0.50 | Halve the local sensitivity to speed changes at 1080 units/s, fading out at ±300 units/s |
+| Release grace | 18 ms | Discount idle time between drag and lift, fading to zero for a 100 ms pause |
+| Linear deceleration | 760 | Speed lost per second, in units/s² |
+| Minimum stopping velocity | 1 | Stop translation at this speed in units/s |
+| Spin sensitivity | 0.00012 | Scale the signed cross product of contact offset and launch velocity |
+| Maximum angular velocity | 18 | Limit rotation in either direction, in rad/s |
+| Angular deceleration | 0 | Zero keeps spin proportional to slide speed. Positive values brake rotation independently in rad/s² |
+| Football size | 104 × 54 | Width and height around the centroid, in table units |
+
+The response curve uses only swipe speed. It applies the same gain at every starting position and angle. The bare resource class keeps the original settings for [baseline replays](PLAYTEST.md). The game loads the tuned resource above.
 
 ## Match transitions
+
+[MatchSession](../scripts/match_session.gd) owns the rules without a scene or UI dependency. Each shot moves from handoff through Ready to in flight. A result leads to another handoff or completion. Restart confirmation suspends the current phase and pauses motion. Cancel resumes the phase with any unfinished gesture discarded. Restart swaps the opener and returns to handoff.
+
+The table reports accepted launches and results through signals. [Kick](../scripts/kick.gd) tests both bonus shots with the same goal line at y = 84 and posts at x = 120 and 256. The view freezes the first crossing and holds each result for 0.55 seconds before showing the next prompt.
 
 Track the next regular turn separately from the kicker. Accept a launch only when ready. Each regular flick consumes one turn. Follow the [scoring rules](GAME_DESIGN.md) in this order.
 

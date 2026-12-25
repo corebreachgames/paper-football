@@ -6,6 +6,7 @@
 - **Platform.** Godot 4.x, GDScript, 2D, portrait Android and iOS. Desktop supports development and testing.
 - **Identity.** A folded notebook-paper triangle, blue ink, pencil sketches and a school lunchroom table.
 - **Rotation.** Flicks to either side of the center of mass spin the football in opposite directions. The final orientation affects overhang.
+- **Simulation.** Use a custom fixed-step 2D simulation. A single triangle needs predictable stopping and a precise overhang test. The same simulation can run in tests and future shot prediction. Keep the current linked slide and spin behavior as the tuning default.
 - **Field goals.** Each player has a separate Off count. A player’s third Off gives the opponent one three-point field goal, mechanically identical to an extra point. A touchdown by either player or a field-goal attempt, made or missed, clears both counts.
 
 ## Proposed defaults and open questions

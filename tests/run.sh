@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+check() {
+    if ! output=$(timeout 60 godot --headless --path . "$@" 2>&1); then
+        printf '%s\n' "$output" >&2
+        exit 1
+    fi
+    if printf '%s\n' "$output" | grep -Eq 'ERROR:|Parse Error:|handle_crash'; then
+        printf '%s\n' "$output" >&2
+        exit 1
+    fi
+}
+
+check --import
+check --script res://tests/flick_test.gd
+printf '%s\n' "$output" | grep -E '^Results: [1-9][0-9]* passed, 0 failed$'
+check --script res://tests/flick_benchmark.gd -- --verify
+printf '%s\n' "$output" | grep -q '^lift,.*17\.28$'
+echo "Movement benchmark passed (96 traces)"
+check --script res://tests/match_test.gd
+printf '%s\n' "$output" | grep -E '^Match rules: [1-9][0-9]* complete games, 0 failures$'
+check --fixed-fps 60 --script res://tests/match_scene_test.gd
+printf '%s\n' "$output" | grep -E '^Match scene: [1-9][0-9]* shots, 0 failures$'
+for fps in 30 60 120 144; do
+    check --fixed-fps "$fps" --script res://tests/frame_rate_test.gd -- "$fps"
+    printf '%s\n' "$output"
+    printf '%s\n' "$output" | grep -q '^Frame test passed$'
+done

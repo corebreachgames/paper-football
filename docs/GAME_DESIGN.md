@@ -1,6 +1,6 @@
 # Paper Football
 
-**Core Breach, LLC · Working title · Preproduction · Free and open source**
+**Core Breach, LLC · Working title · Flick prototype · Free and open source**
 
 ## Overview
 
@@ -15,7 +15,7 @@ Give a solo player a reason to try one more flick and two friends a quick match 
 Both modes use the same table and flick. The [decision log](DECISIONS.md) distinguishes confirmed rules from prototype choices.
 
 1. **Line up.** The football starts near the bottom of the portrait screen. The far lip stays visible with space beyond it.
-2. **Flick.** Swipe forward from the football or just behind it. Direction sets aim and release speed sets power. Flick through the center of mass for a straight slide without spin. Flick to either side to rotate the paper in opposite directions. A tap cancels.
+2. **Flick.** Swipe from the football in any direction, or start just behind it and swipe through it. Direction sets aim and release speed sets power. Flick through the center of mass for a straight slide without spin. Flick to either side to rotate the paper in opposite directions. A tap cancels.
 3. **Read the result.** Wait for both sliding and rotation to stop unless the paper falls. Hold the final view briefly and mark the decisive edge in ink. Show “Short”, “Off” or “Touchdown”.
 
 ## Scoring and Offs

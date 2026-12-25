@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FootballTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/football_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+minimum_swipe_distance = 8.0
+minimum_flick_speed = 125.0
+maximum_flick_speed = 1350.0
+flick_sensitivity = 25.0
+light_gain = 0.30
+strong_compression = 0.50
+release_grace_ms = 18.0
+linear_deceleration = 760.0
+minimum_stopping_velocity = 1.0
+angular_deceleration = 0.0
+spin_sensitivity = 0.00012
+maximum_angular_velocity = 18.0
+football_size = Vector2(104, 54)

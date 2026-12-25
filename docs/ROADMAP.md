@@ -1,6 +1,6 @@
 # Paper Football · Solo roadmap
 
-**Current stage — preproduction.** Work through one milestone at a time. The [decision log](DECISIONS.md) lists the questions each milestone should resolve. No gameplay has been built or tested yet.
+**Current stage — local match prototype.** The [desktop build](PLAYTEST.md) supports two-player matches and a separate single-flick table. Practice counters, solo kicks, physical phone testing and human feedback are still pending. The [decision log](DECISIONS.md) lists the questions each milestone should resolve.
 
 ## 1. Prove the flick
 
