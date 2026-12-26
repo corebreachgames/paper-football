@@ -3,49 +3,88 @@ extends Node2D
 const Football := preload("res://scripts/football.gd")
 const Flick := preload("res://scripts/flick.gd")
 const Kick := preload("res://scripts/kick.gd")
+const Feedback := preload("res://scripts/shot_feedback.gd")
 
 signal launched
 signal regular_finished(outcome: Football.State)
 signal kick_finished(good: bool)
 signal layout_changed(fit: Transform2D)
-const DESIGN := Vector2(432, 780)
+
+const DESK := preload("res://assets/art/desk.svg")
+const NOTEBOOK := preload("res://assets/art/notebook.svg")
+const FIELD := preload("res://assets/art/field.svg")
+const POSTS := preload("res://assets/art/posts.svg")
+const BOUNDARY := preload("res://assets/art/boundary.svg")
+const FLICK_CUE := preload("res://assets/art/flick.svg")
+const STATUS := preload("res://assets/art/status.svg")
+const BALL_ART := preload("res://assets/art/football.svg")
+
+const DESIGN := Vector2(432, 812)
 const ORIGIN := Vector2(28, 128)
-const PAPER := Color("#fff9e9")
-const INK := Color("#102d50")
-const CORAL := Color("#ff6956")
-const BLUE := Color("#2266df")
+const PAPER := Color("#fffaed")
+const INK := Color("#1d2c42")
+const CORAL := Color("#b53d42")
+const PEN := Color("#1d408c")
 const DROP_TIME := 0.24
+const CLOSE_GAP := 14.0
 
 @export var tuning: Football.Tuning = Football.DEFAULT_TUNING
 @onready var ball := Football.new(tuning)
 var flick := Flick.new()
+@onready var _page := Node2D.new()
+@onready var feedback := Feedback.new()
 var match_mode := false
-var kicking := false
+var kick_rng := RandomNumberGenerator.new()
+var target: Kick
+var kicking: bool:
+	get:
+		return target != null
 var _kick_decided := false
 var _fall := 0.0
+var _previous_accumulation := true
 var _bold := FontVariation.new()
+var _ball_art_uv := PackedVector2Array([Vector2(0.5, 0), Vector2(1, 1), Vector2(0, 1)])
 @onready var reset: Button = $Reset
 
 
 func _ready() -> void:
+	# Retain the desk and ruled field draw commands between moving frames.
+	_page.name = "Page"
+	_page.show_behind_parent = true
+	_page.draw.connect(_draw_page)
+	add_child(_page)
+	add_child(feedback)
+	# Preserve individual drag samples, including fast swipes between frames.
+	_previous_accumulation = Input.use_accumulated_input
+	Input.use_accumulated_input = false
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_bold.base_font = ThemeDB.fallback_font
 	_bold.variation_embolden = 0.8
 	reset.pressed.connect(_reset)
-	reset.draw.connect(_draw_reset_icon)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+
+func _exit_tree() -> void:
+	Input.use_accumulated_input = _previous_accumulation
 
 
 func _layout() -> void:
 	var area := get_viewport_rect()
 	if OS.has_feature("mobile"):
-		var safe := Rect2(DisplayServer.get_display_safe_area())
-		if safe.has_area():
-			area = area.intersection(get_viewport().get_screen_transform().affine_inverse() * safe)
+		area = safe_view_area(area, get_viewport().get_screen_transform(),
+				Rect2(DisplayServer.get_display_safe_area()))
 	transform = fit_to_area(area)
 	layout_changed.emit(transform)
+	_page.queue_redraw()
 	flick.cancel()
 	queue_redraw()
+
+
+static func safe_view_area(view: Rect2, screen: Transform2D, safe_pixels: Rect2) -> Rect2:
+	# Insets arrive in screen pixels. Ignore empty or stale bounds during a resize.
+	var usable := view.intersection(screen.affine_inverse() * safe_pixels)
+	return usable if usable.has_area() else view
 
 
 static func fit_to_area(area: Rect2) -> Transform2D:
@@ -59,20 +98,30 @@ func table_point(viewport_point: Vector2) -> Vector2:
 	return to_local(viewport_point) - ORIGIN
 
 
-func prepare_shot(is_kick: bool) -> void:
-	kicking = is_kick
+func prepare_shot(is_kick: bool, down: bool, from_rest: bool) -> void:
+	target = Kick.new(kick_rng, tuning.post_spacing) if is_kick else null
 	_kick_decided = false
-	_reset()
+	if from_rest:
+		flick.cancel()
+		ball.play_from_rest(down)
+		_page.queue_redraw()
+		queue_redraw()
+	else:
+		_reset(down)
 
 
-func _reset() -> void:
+func _reset(down := false) -> void:
 	flick.cancel()
-	ball = Football.new(tuning)
+	feedback.clear()
+	_page.queue_redraw()
+	ball = Football.new(tuning, down)
 	_fall = 0.0
 	queue_redraw()
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready():
+		_layout.call_deferred()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		flick.cancel()
 		queue_redraw()
@@ -111,6 +160,8 @@ func _press(id: int, point: Vector2, pressed: bool, canceled: bool, time: float)
 	else:
 		flick.finish(id, local, time, ball)
 		if ball.state == Football.State.SLIDING:
+			if kicking:
+				_page.queue_redraw()
 			launched.emit()
 
 
@@ -122,12 +173,14 @@ func _physics_process(delta: float) -> void:
 		ball.step(delta)
 		var stopped := ball.state != Football.State.SLIDING
 		if kicking:
-			var verdict := Kick.judge(previous, ball.center, stopped)
+			var verdict := target.judge(ball.relative_to_goal(previous), ball.relative_to_goal(ball.center), stopped)
 			if verdict != Kick.Verdict.FLYING:
 				_kick_decided = true
 				kick_finished.emit(verdict == Kick.Verdict.GOOD)
 		elif stopped:
 			regular_finished.emit(ball.state)
+			if not match_mode and ball.state == Football.State.TOUCHDOWN:
+				feedback.score(ORIGIN + ball.center, DESIGN.x, 0)
 	elif ball.state == Football.State.OFF and _fall < 1.0:
 		_fall = minf(1.0, _fall + delta / DROP_TIME)
 	else:
@@ -135,27 +188,39 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func _draw_reset_icon() -> void:
-	var center := Vector2(25, 23)
-	reset.draw_arc(center, 8, -PI * 0.84, PI * 0.99, 32, PAPER, 2.2, true)
-	reset.draw_colored_polygon(PackedVector2Array([
-		Vector2(15, 21), Vector2(15, 13), Vector2(23, 21)]), PAPER)
-
-
 func _draw() -> void:
 	if not match_mode:
-		draw_string(_bold, Vector2(26, 59), "Paper Football", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, PAPER)
-	if not kicking:
-		draw_string(_bold, Vector2(0, 111), "SCORING EDGE", HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 14, CORAL)
-	_draw_table()
-	if ball.state == Football.State.READY:
-		for y: int in [516, 528]:
-			draw_polyline(PackedVector2Array([Vector2(205, y), Vector2(216, y - 9),
-				Vector2(227, y)]), BLUE, 3.5, true)
+		draw_string(_bold, Vector2(26, 59), "Paper Football", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, INK)
+	# Leave room for an overhanging tip at either end of the fixed table.
+	var depth := ball.relative_to_goal(ball.center).y
+	var label_y := 705 if ball.attacks_down else 93
+	if kicking and not _kick_decided:
+		draw_rect(Rect2(125, label_y, 182, 34), PAPER)
+		draw_string(_bold, Vector2(0, label_y + 22), "AIM BETWEEN POSTS",
+			HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 14, PEN)
+	elif not kicking and ball.state == Football.State.SHORT and depth <= tuning.football_size.length():
+		_draw_short_gap()
+	elif not kicking and depth > tuning.football_size.y:
+		draw_rect(Rect2(144, label_y, 144, 34), PAPER)
+		for x in [149, 274]:
+			draw_line(Vector2(x, label_y + 20), Vector2(x + 6, label_y + 13), CORAL, 1.5, true)
+			draw_line(Vector2(x + 3, label_y + 23), Vector2(x + 9, label_y + 16), CORAL, 1.5, true)
+		draw_string(_bold, Vector2(0, label_y + 22), "SCORING EDGE", HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 14, CORAL)
+	if flick.has_contact:
+		_draw_contact()
+	elif ball.state == Football.State.READY and is_processing_input():
+		draw_set_transform(ORIGIN + ball.center, PI if ball.attacks_down else 0.0)
+		# At the lip, move the arrow behind the paper without reversing it.
+		var cue_y := -75 if depth >= 100 else 75
+		draw_circle(Vector2(0, cue_y), 21, Color(PAPER, 0.82))
+		draw_texture_rect(FLICK_CUE, Rect2(-20, cue_y - 17, 40, 34), false)
+		draw_set_transform(Vector2.ZERO)
+	elif ball.state == Football.State.SLIDING and not _kick_decided:
+		_draw_slipstream()
 	_draw_football()
 	if match_mode:
 		return
-	var status := "Release to flick" if flick.has_contact else "Flick the football"
+	var status := "" if flick.has_contact else "Flick the football"
 	match ball.state:
 		Football.State.SLIDING:
 			status = ""
@@ -167,35 +232,92 @@ func _draw() -> void:
 			status = "Off"
 	if ball.state != Football.State.READY and ball.state != Football.State.SLIDING:
 		status += "  ·  Tap table to reset"
-	draw_string(_bold, Vector2(0, 748), status, HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 19, PAPER)
+	if not status.is_empty():
+		draw_texture_rect(STATUS, Rect2(28, 751, 376, 48), false)
+		draw_string(_bold, Vector2(0, 781), status, HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 18, INK)
 
 
-func _draw_table() -> void:
-	draw_set_transform(ORIGIN)
-	var size := Football.TABLE
-	draw_rect(Rect2(0, 8, size.x, size.y), Color("#caac7d"))
-	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
-	var rule := Color("#cadce2")
-	for y in range(28, int(size.y), 32):
-		draw_line(Vector2(0, y), Vector2(size.x, y), rule, 1.0)
-		for x: float in [0.0, size.x - 12]:
-			draw_line(Vector2(x, y), Vector2(x + 12, y), Color("#81a6bd"), 2.0)
-	var mid := size * 0.5
-	draw_line(Vector2(0, mid.y), Vector2(size.x, mid.y), Color("#91b4cb"), 2)
-	draw_circle(mid, 41.0, PAPER)
-	draw_circle(mid, 41.0, Color("#91b4cb"), false, 2.0, true)
-	draw_circle(mid, 4.0, Color("#91b4cb"), true, -1, true)
+func _draw_short_gap() -> void:
+	var vertices := ball.vertices()
+	var tip := ball.relative_to_goal(vertices[0])
+	for point in vertices:
+		var relative := ball.relative_to_goal(point)
+		if relative.y < tip.y:
+			tip = relative
+	# Only annotate a visible gap to the actual scoring segment.
+	if tip.y < 0 or tip.y > CLOSE_GAP or tip.x < 0 or tip.x > Football.TABLE.x:
+		return
+	var x := ORIGIN.x + tip.x
+	var label_x := clampf(x, 64, DESIGN.x - 64)
+	var y := 710 if ball.attacks_down else 89
+	draw_rect(Rect2(label_x - 56, y, 112, 26), PAPER)
+	draw_string(_bold, Vector2(label_x - 56, y + 19), "Just short", HORIZONTAL_ALIGNMENT_CENTER, 112, 16, PEN)
+	var lip := ORIGIN.y + Football.TABLE.y if ball.attacks_down else ORIGIN.y
+	var outside := 1 if ball.attacks_down else -1
+	for dx in [-6, 6]:
+		draw_line(Vector2(x + dx, lip + 11 * outside), Vector2(x, lip + 4 * outside), PEN, 2.5, true)
+
+
+func _draw_contact() -> void:
+	# Radiate outside the finger instead of obscuring the contact point.
+	var center := ORIGIN + ball.center
+	for side in [-1.0, 1.0]:
+		var edge := center + Vector2(side * (tuning.football_size.x * 0.5 + 7), 4)
+		for i in [-1, 0, 1]:
+			var ray := Vector2(side, i * 0.62)
+			draw_line(edge + ray * 5, edge + ray * (21 if i == 0 else 14), PEN, 2.6, true)
+	var hint := Vector2(clampf(center.x, 90, DESIGN.x - 90) - 80, center.y - 66)
+	if hint.y < ORIGIN.y + 22:
+		hint.y = center.y + 85
+	draw_string(_bold, hint, "Release to flick",
+		HORIZONTAL_ALIGNMENT_CENTER, 160, 17, PEN)
+
+
+func _draw_slipstream() -> void:
+	var strength := smoothstep(140.0, 850.0, ball.velocity.length())
+	if strength <= 0.0:
+		return
+	var back := -ball.velocity.normalized()
+	var side := back.orthogonal() * tuning.football_size.x
+	var ink := Color(PEN, 0.56 * strength)
+	var center := ORIGIN + ball.center
+	for mark: Vector2 in [Vector2(-0.27, 43), Vector2(-0.19, 24), Vector2(0.23, 34)]:
+		var start := center + side * mark.x + back * 24.0
+		var end := start + back * mark.y * strength
+		draw_line(start, end, ink, 1.8, true)
+
+
+func _draw_page() -> void:
+	# Cover the full screen, even when the play area is inset for a notch.
+	var view := transform.affine_inverse() * get_viewport_rect()
+	var size := DESK.get_size()
+	size *= maxf(view.size.x / size.x, view.size.y / size.y)
+	_page.draw_texture_rect(DESK, Rect2(view.get_center() - size * 0.5, size), false)
+	_page.draw_set_transform(ORIGIN)
+	var page := Rect2(Vector2.ZERO, Football.TABLE)
+	_page.draw_rect(Rect2(Vector2(3, 9), page.size), Color("#64371944"))
+	_page.draw_rect(Rect2(Vector2(1, 6), page.size), Color("#bea57b"))
+	_page.draw_rect(Rect2(Vector2(-1, 4), page.size), Color("#f8edd4"))
+	_page.draw_rect(Rect2(Vector2(0, 2), page.size), Color("#dac9ac"))
+	_page.draw_texture_rect(NOTEBOOK, page, false)
+	_page.draw_texture_rect(FIELD, page, false)
+	if ball.attacks_down:
+		_page.draw_set_transform(ORIGIN + Vector2.DOWN * page.size.y, 0, Vector2(1, -1))
 	if kicking:
-		var y := Kick.LINE_Y
-		draw_line(Vector2(Kick.LEFT, y), Vector2(Kick.RIGHT, y), CORAL, 5)
-		for x: float in [Kick.LEFT, Kick.RIGHT]:
-			draw_line(Vector2(x, y - 56), Vector2(x, y + 6), INK, 6)
-		draw_string(_bold, Vector2(0, y - 19), "KICK", HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, INK)
+		# Uprights sit at (12, 84) and (148, 84) in the 160 × 92 drawing.
+		var span := target.right - target.left
+		var scale_x := span / 136.0
+		var origin := Vector2(target.left - 12 * scale_x, Kick.LINE_Y - 84)
+		_page.draw_texture_rect(POSTS, Rect2(origin, Vector2(160 * scale_x, 92)), false)
+		if ball.state == Football.State.READY:
+			for side in [-1, 1]:
+				var tip := Vector2(target.left + span * 0.5 + side * span * 0.16, Kick.LINE_Y - 25)
+				_page.draw_line(tip, tip + Vector2(span * 0.20 * side, 0), PEN, 2, true)
+				for dy in [-5, 5]:
+					_page.draw_line(tip, tip + Vector2(7 * side, dy), PEN, 2, true)
 	else:
-		draw_rect(Rect2(0, 0, size.x, 8), CORAL)
-		for x: float in [0.0, size.x - 8]:
-			draw_rect(Rect2(x, 0, 8, 21), CORAL)
-	draw_set_transform(Vector2.ZERO)
+		_page.draw_texture_rect(BOUNDARY, Rect2(0, 0, page.size.x, 24), false)
+	_page.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_football() -> void:
@@ -204,12 +326,15 @@ func _draw_football() -> void:
 	var offset := Vector2.DOWN * 24.0 * _fall
 	draw_set_transform(ORIGIN + ball.center + offset, ball.angle, Vector2.ONE * (1.0 - _fall))
 	var points := ball.local_vertices()
-	var fold := points[2].lerp(points[1], 40.0 / 104.0)
-	var shadow := Transform2D(0.0, Vector2(2, 5).rotated(-ball.angle))
-	draw_colored_polygon(shadow * points, Color("#9fb3bf"))
-	draw_colored_polygon(points, Color("#48a4ff") if flick.has_contact else BLUE)
-	draw_colored_polygon(PackedVector2Array([points[0], points[1], fold]), Color("#1748ad"))
-	draw_line(points[0], fold, PAPER, 2.0, true)
-	points.append(points[0])
-	draw_polyline(points, INK, 3.0, true)
+	# Keep the light fixed to the desk as the football rotates.
+	var down := Vector2(0.45, 1).rotated(-ball.angle)
+	var height := 0.55 if flick.has_contact else 1.0
+	for distance in [5.0, 3.0, 1.5]:
+		var shadow := Transform2D(0.0, down * height * distance)
+		draw_colored_polygon(shadow * points, Color("#35281314"))
+	# Map the SVG tip and base corners directly onto the simulation triangle.
+	# The local origin remains the centroid even when size or angle changes.
+	draw_colored_polygon(points, Color("#152f61"))
+	var tint := Color("#97d4ff") if flick.has_contact else Color.WHITE
+	draw_polygon(points, PackedColorArray([tint]), _ball_art_uv, BALL_ART)
 	draw_set_transform(Vector2.ZERO)

@@ -25,7 +25,9 @@ func begin(id: int, point: Vector2, time: float, ball: Football) -> void:
 		return
 	var corners := ball.vertices()
 	var bounds := Rect2(corners[0], Vector2.ZERO).expand(corners[1]).expand(corners[2])
-	if not bounds.grow_individual(10, 2, 10, 78).has_point(point):
+	var above := 78 if ball.attacks_down else 2
+	var below := 2 if ball.attacks_down else 78
+	if not bounds.grow_individual(10, above, 10, below).has_point(point):
 		return
 	pointer = id
 	_start = point

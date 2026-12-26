@@ -8,6 +8,9 @@
 - **Rotation.** Flicks to either side of the center of mass spin the football in opposite directions. The final orientation affects overhang.
 - **Simulation.** Use a custom fixed-step 2D simulation. A single triangle needs predictable stopping and a precise overhang test. The same simulation can run in tests and future shot prediction. Keep the current linked slide and spin behavior as the tuning default.
 - **Field goals.** Each player has a separate Off count. A player’s third Off gives the opponent one three-point field goal, mechanically identical to an extra point. A touchdown by either player or a field-goal attempt, made or missed, clears both counts.
+- **Possession.** Keep a fixed table. Player 1 attacks up and Player 2 attacks down. Alternate unlimited flicks, carrying the resting position and angle between players until a touchdown or Off.
+- **Kick difficulty.** Randomize horizontal placement once per attempt. Both kick types share the same narrower opening and use the football’s center for scoring.
+- **Match end.** First to at least 21 wins after all earned kicks. A bonus kick never consumes a regular flick. After a touchdown or Off, the opponent starts from their own mark.
 
 ## Proposed defaults and open questions
 
@@ -17,10 +20,8 @@ These are reversible starting points for the [game design](GAME_DESIGN.md) and [
 |---|---|---|
 | 1 | How should a flick set power? | Use release speed over a short sample window. Try swipe distance if players struggle to repeat a shot. |
 | 1 | How much spin feels controllable? | Start with a uniform triangle balanced at its centroid. Tune spin and damping until small changes in contact produce readable differences. |
-| 2 | How difficult should kicks be? | Try one point after a six-point touchdown. Tune post spacing for both kicks together. |
-| 3 | Does a field goal replace a turn? | Try an immediate bonus kick, even after the last regular flick. Only regular flicks earn Offs. Check whether players understand the handoff. |
-| 3 | Should players inherit the last resting spot? | Reset each turn to keep distances equal and handoffs simple. Try inherited positions only if players miss the tabletop tactics. |
-| 3 | How long should a match last? | With three turns each, a player must go Off on all three without a reset to concede a kick. Compare five turns each before deciding. Allow draws for now. |
+| 2 | How difficult should kicks be? | Test 88-unit spacing on phones and compare success rates at central and wide placements. |
+| 3 | Can players identify their target and next shot without help? | Observe fixed-table handoffs, especially after a third Off. |
 | 4 | Which open-source license should we use? | Decide before publishing. Specify how others may reuse the code, artwork and audio, and record third-party terms separately. |
 
 Keep computer opponents, table unlocks and material variants out of the first release. Reconsider them only after observing what brings players back. No accounts, networking, ads or in-app purchases are planned.

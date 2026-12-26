@@ -2,7 +2,7 @@ extends RefCounted
 ## One regular flick per possession. Bonus kicks never advance the turn order.
 
 const Football := preload("res://scripts/football.gd")
-const TURNS := 3
+const TARGET_SCORE := 21
 const OFF_LIMIT := 3
 const TOUCHDOWN_POINTS := 6
 
@@ -16,7 +16,6 @@ var starter := 0
 var player := 0
 var scores: Array[int] = [0, 0]
 var offs: Array[int] = [0, 0]
-var remaining: Array[int] = [TURNS, TURNS]
 var last_result := Result.NONE
 var last_player := -1
 var last_points := 0
@@ -31,11 +30,14 @@ func ready_up() -> bool:
 	return true
 
 
+func plays_from_rest() -> bool:
+	return shot == Shot.REGULAR and last_result == Result.SHORT
+
+
 func launch() -> bool:
 	if phase != Phase.READY:
 		return false
 	if shot == Shot.REGULAR:
-		remaining[player] -= 1
 		_next_regular = 1 - player
 	elif shot == Shot.FIELD_GOAL:
 		offs.fill(0)
@@ -95,7 +97,8 @@ func _record(result: Result, points: int) -> void:
 
 func _next_turn() -> void:
 	shot = Shot.REGULAR
-	if remaining[_next_regular] == 0:
+	# Only a resolved kick can finish a scoring play, even when six was enough.
+	if scores[player] >= TARGET_SCORE:
 		phase = Phase.COMPLETE
 	else:
 		player = _next_regular
@@ -131,7 +134,6 @@ func restart() -> bool:
 	_next_regular = starter
 	scores.fill(0)
 	offs.fill(0)
-	remaining.fill(TURNS)
 	last_result = Result.NONE
 	last_player = -1
 	last_points = 0

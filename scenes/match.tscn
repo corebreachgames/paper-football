@@ -4,54 +4,62 @@
 [ext_resource type="PackedScene" path="res://scenes/table.tscn" id="2_su80s"]
 [ext_resource type="Script" path="res://scripts/table.gd" id="3_dtxuj"]
 
+[ext_resource type="Texture2D" path="res://assets/art/score_slip.svg" id="4_slip"]
+[ext_resource type="Texture2D" path="res://assets/art/card.svg" id="5_card"]
+[ext_resource type="Texture2D" path="res://assets/art/status.svg" id="6_status"]
+[ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="7_restart"]
+
+[sub_resource type="StyleBoxTexture" id="StatusPaper"]
+texture = ExtResource("6_status")
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mv342"]
-content_margin_left = 0.0
+content_margin_left = 9.0
 content_margin_top = 0.0
-content_margin_right = 0.0
+content_margin_right = 9.0
 content_margin_bottom = 0.0
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.5686275, 0.87058824, 1, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.52, 0.72, 0.93, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6dstc"]
-content_margin_left = 0.0
+content_margin_left = 9.0
 content_margin_top = 0.0
-content_margin_right = 0.0
+content_margin_right = 9.0
 content_margin_bottom = 0.0
-bg_color = Color(0.19607843, 0.45882353, 0.9411765, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+bg_color = Color(0.196, 0.392, 0.784, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_et4mf"]
-content_margin_left = 0.0
+content_margin_left = 9.0
 content_margin_top = 0.0
-content_margin_right = 0.0
+content_margin_right = 9.0
 content_margin_bottom = 0.0
-bg_color = Color(0.14509805, 0.37254903, 0.8352941, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+bg_color = Color(0.114, 0.251, 0.549, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4bnf7"]
-content_margin_left = 0.0
+content_margin_left = 9.0
 content_margin_top = 0.0
-content_margin_right = 0.0
+content_margin_right = 9.0
 content_margin_bottom = 0.0
-bg_color = Color(0.08235294, 0.27450982, 0.61960787, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+bg_color = Color(0.07, 0.15, 0.37, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="Theme" id="Theme_d32o3"]
 default_font_size = 17
@@ -61,49 +69,29 @@ Button/styles/hover = SubResource("StyleBoxFlat_6dstc")
 Button/styles/normal = SubResource("StyleBoxFlat_et4mf")
 Button/styles/pressed = SubResource("StyleBoxFlat_4bnf7")
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mlbdm"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.10980392, 0.23137255, 0.3372549, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+[sub_resource type="StyleBoxTexture" id="ScorePaper"]
+texture = ExtResource("4_slip")
 
 [sub_resource type="FontVariation" id="FontVariation_wji1o"]
 variation_embolden = 0.8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6ti6c"]
-content_margin_left = 0.0
+content_margin_left = 9.0
 content_margin_top = 0.0
-content_margin_right = 0.0
+content_margin_right = 9.0
 content_margin_bottom = 0.0
-bg_color = Color(0.14509805, 0.28235295, 0.39607844, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+bg_color = Color(0.114, 0.251, 0.549, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2re8"]
-content_margin_left = 21.0
-content_margin_top = 21.0
-content_margin_right = 21.0
-content_margin_bottom = 21.0
-bg_color = Color(1, 0.9764706, 0.9137255, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.0627451, 0.1764706, 0.3137255, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0.1882353, 0.0627451, 0.1764706, 0.3137255)
-shadow_size = 5
-shadow_offset = Vector2(0, 5)
+[sub_resource type="StyleBoxTexture" id="IndexCard"]
+content_margin_left = 24.0
+content_margin_top = 22.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+texture = ExtResource("5_card")
 
 [node name="Match" type="Node" unique_id=886337166]
 script = ExtResource("1_5rc6j")
@@ -125,7 +113,7 @@ unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 0
 offset_right = 432.0
-offset_bottom = 780.0
+offset_bottom = 812.0
 mouse_filter = 2
 theme = SubResource("Theme_d32o3")
 
@@ -136,41 +124,41 @@ offset_left = 28.0
 offset_top = 10.0
 offset_right = 210.0
 offset_bottom = 82.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_mlbdm")
+theme_override_styles/panel = SubResource("ScorePaper")
 
 [node name="Player1" type="Label" parent="HUD/Frame/Board1" unique_id=488284220]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 12.0
-offset_top = 7.0
+offset_top = 12.0
 offset_right = 128.0
-offset_bottom = 33.0
+offset_bottom = 34.0
 theme_override_fonts/font = SubResource("FontVariation_wji1o")
-theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(1, 0.9764706, 0.9137255, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
 vertical_alignment = 1
 
 [node name="Score1" type="Label" parent="HUD/Frame/Board1" unique_id=786776223]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 122.0
-offset_top = 1.0
+offset_top = 6.0
 offset_right = 176.0
 offset_bottom = 40.0
 theme_override_fonts/font = SubResource("FontVariation_wji1o")
-theme_override_font_sizes/font_size = 29
-theme_override_colors/font_color = Color(1, 0.9764706, 0.9137255, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.114, 0.251, 0.549, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count1" type="Label" parent="HUD/Frame/Board1" unique_id=2049348581]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 37.0
+offset_top = 39.0
 offset_right = 182.0
-offset_bottom = 62.0
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.8156863, 0.89411765, 0.9372549, 1)
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -181,41 +169,41 @@ offset_left = 222.0
 offset_top = 10.0
 offset_right = 404.0
 offset_bottom = 82.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_mlbdm")
+theme_override_styles/panel = SubResource("ScorePaper")
 
 [node name="Player2" type="Label" parent="HUD/Frame/Board2" unique_id=390892413]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 12.0
-offset_top = 7.0
+offset_top = 12.0
 offset_right = 128.0
-offset_bottom = 33.0
+offset_bottom = 34.0
 theme_override_fonts/font = SubResource("FontVariation_wji1o")
-theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(1, 0.9764706, 0.9137255, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
 vertical_alignment = 1
 
 [node name="Score2" type="Label" parent="HUD/Frame/Board2" unique_id=1088338526]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 122.0
-offset_top = 1.0
+offset_top = 6.0
 offset_right = 176.0
 offset_bottom = 40.0
 theme_override_fonts/font = SubResource("FontVariation_wji1o")
-theme_override_font_sizes/font_size = 29
-theme_override_colors/font_color = Color(1, 0.9764706, 0.9137255, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.114, 0.251, 0.549, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count2" type="Label" parent="HUD/Frame/Board2" unique_id=415747056]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 37.0
+offset_top = 39.0
 offset_right = 182.0
-offset_bottom = 62.0
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.8156863, 0.89411765, 0.9372549, 1)
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -223,34 +211,39 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 28.0
-offset_top = 719.0
+offset_top = 751.0
 offset_right = 284.0
-offset_bottom = 767.0
+offset_bottom = 799.0
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(1, 0.9764706, 0.9137255, 1)
+theme_override_colors/font_color = Color(0.114, 0.251, 0.549, 1)
 vertical_alignment = 1
+horizontal_alignment = 1
+theme_override_styles/normal = SubResource("StatusPaper")
 
 [node name="Restart" type="Button" parent="HUD/Frame" unique_id=1237327347]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 0
 offset_left = 292.0
-offset_top = 719.0
+offset_top = 751.0
 offset_right = 404.0
-offset_bottom = 767.0
+offset_bottom = 799.0
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_6ti6c")
 text = "Restart"
+icon = ExtResource("7_restart")
+theme_override_constants/icon_max_width = 24
 
 [node name="Card" type="PanelContainer" parent="HUD/Frame" unique_id=1771332463]
 unique_name_in_owner = true
+visible = false
 layout_mode = 0
 offset_left = 56.0
-offset_top = 285.0
+offset_top = 301.0
 offset_right = 376.0
-offset_bottom = 496.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_h2re8")
+offset_bottom = 512.0
+theme_override_styles/panel = SubResource("IndexCard")
 
 [node name="Body" type="VBoxContainer" parent="HUD/Frame/Card" unique_id=965198538]
 unique_name_in_owner = true
@@ -263,7 +256,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = SubResource("FontVariation_wji1o")
 theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.12941177, 0.3372549, 0.7411765, 1)
+theme_override_colors/font_color = Color(0.114, 0.251, 0.549, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -272,7 +265,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = SubResource("FontVariation_wji1o")
 theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(0.0627451, 0.1764706, 0.3137255, 1)
+theme_override_colors/font_color = Color(0.114, 0.251, 0.549, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -280,7 +273,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.0627451, 0.1764706, 0.3137255, 1)
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -309,4 +302,6 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = SubResource("FontVariation_wji1o")
 text = "Action"

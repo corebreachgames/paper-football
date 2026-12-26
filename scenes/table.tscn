@@ -2,29 +2,31 @@
 
 [ext_resource type="Script" path="res://scripts/table.gd" id="1_02ppr"]
 
+[ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="2_restart"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eotx8"]
-content_margin_left = 24.0
-bg_color = Color(0.13725491, 0.27058825, 0.3882353, 1)
-corner_radius_top_left = 23
-corner_radius_top_right = 23
-corner_radius_bottom_right = 23
-corner_radius_bottom_left = 23
+content_margin_left = 9.0
+bg_color = Color(0.114, 0.251, 0.549, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8522"]
-content_margin_left = 24.0
+content_margin_left = 9.0
 bg_color = Color(0.09411765, 0.21176471, 0.31764707, 1)
-corner_radius_top_left = 23
-corner_radius_top_right = 23
-corner_radius_bottom_right = 23
-corner_radius_bottom_left = 23
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_olh0b"]
-content_margin_left = 24.0
+content_margin_left = 9.0
 bg_color = Color(0.1882353, 0.34509805, 0.49019608, 1)
-corner_radius_top_left = 23
-corner_radius_top_right = 23
-corner_radius_bottom_right = 23
-corner_radius_bottom_left = 23
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [node name="Table" type="Node2D" unique_id=448022935]
 script = ExtResource("1_02ppr")
@@ -41,4 +43,6 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_x8522")
 theme_override_styles/hover = SubResource("StyleBoxFlat_olh0b")
 theme_override_colors/font_color = Color(1, 0.9764706, 0.9137255, 1)
 theme_override_font_sizes/font_size = 17
+theme_override_constants/icon_max_width = 24
+icon = ExtResource("2_restart")
 text = "Reset"

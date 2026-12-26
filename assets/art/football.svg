@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="54" viewBox="0 0 104 54" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<!-- The ink edge is entirely inside the physical triangle. -->
+  <path fill="#152f61" d="M52 0 104 54H0Z"/>
+  <path fill="#aec3df" d="M52 4 97 51H7Z"/>
+  <path fill="#fffefd" d="M52 4 96.5 50.2 8 50Z"/>
+  <path d="M39 18 65 18 M29 28 75 28 M19 38 84.4 38 M10 48 94.5 48" stroke="#9ec1e6" stroke-width="1.05"/>
+  <path fill="#a3b9d6" d="M52 4 34 49.9H42L53 5Z"/>
+  <path fill="#e5edf9" d="M51.9 4.2 34 50 7.5 50Z"/>
+  <path stroke="#8faed1" stroke-width="1.1" d="M17 41 35 48 M24.5 33 39 38 M32 25 42 29 M39 18 45.5 20 M46 10.5 49 11.6"/>
+  <path d="M34 50 52 4M10 51 95 51" stroke="#284779" stroke-width="1.55"/>
+  <path stroke="#fff" stroke-width="1.4" d="m33 48 15-37 M56 10 91 47"/>
+  <path stroke="#5471a3" stroke-width=".85" d="M14 48 22 44 M19 49 27 44 M25 48 30 45 M28 49 33 46 M38.5 47 42 44 M39.6 42 43.2 39 M42 36 45 33 M44.2 30 47 27 M47 23 49 21"/>
+  <path d="m59 20 4.3 8.1 9.5-.8-6.7 6.9 3 9.4-9-4.6-7.9 5 1.1-9.1-7.2-5.7 9.2-1.1Z" fill="#2654aa" stroke="#153e8d" stroke-width="1.5"/>
+  <path d="M53 32 62 28 M55 34 66 29 M56 36 64 33 M56 39 63 35 M60 24 59 28 M63 36 66 39" stroke="#5484d0" stroke-width="1.2"/>
+  <path d="m75 35 4-1.4 m-2.3 5.7 5.7 1.3 M47 40l-3 2" stroke="#1d408c" stroke-width="1.5"/>
+</svg>

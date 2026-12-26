@@ -10,7 +10,6 @@ const Table := Game.Table
 const SHORT := Vector2(0, -15)
 const SCORE := Vector2(0, -27)
 const OFF := Vector2(0, -40)
-const WIDE := Vector2(10, -29)
 
 var game: Game
 var failures := 0
@@ -25,44 +24,55 @@ func _initialize() -> void:
 	game.free()
 	await _load_game()
 	await _shoot(SHORT, Result.SHORT)
-	_check(game.session.remaining == [2, 3], "Fresh scene consumed exactly one turn")
+	_check(game.session.player == 1 and game.session.last_player == 0, "Fresh scene consumed exactly one turn")
 	game.free()
 	print("Match scene: %d shots, %d failures" % [shots, failures])
-	quit(1 if failures > 0 or shots != 22 else 0)
+	quit(1 if failures > 0 or shots != 28 else 0)
 
 
 func _load_game() -> void:
 	game = (load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene).instantiate()
 	root.add_child(game)
+	game.table.kick_rng.seed = 2103
 	await process_frame
 	await process_frame
-	_check(game.card.visible and game.action.has_focus(), "Opening handoff with focus")
-	_check(game.session.player == 0 and game.session.phase == Phase.HANDOFF, "Player one starts")
+	_check(not game.card.visible and game.table.is_processing_input(), "Opening flick needs no tap")
+	_check(game.session.player == 0 and game.session.phase == Phase.READY, "Player one starts")
 	_check(not game.table.reset.visible, "Practice reset hidden")
 	var area := Rect2(Vector2.ZERO, root.get_visible_rect().size)
-	for button: Button in [game.action, game.restart]:
-		var bounds := button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, button.size)
-		_check(area.encloses(bounds), "Reachable button at %s" % root.size)
+	var bounds := game.restart.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, game.restart.size)
+	_check(area.encloses(bounds), "Reachable restart at %s" % root.size)
+	for label in game.names:
+		_check(label.get_theme_color("font_color").get_luminance() < 0.3, "Dark player names on paper")
 
 
 func _play() -> bool:
 	var session := game.session
-	await _capture("handoff")
-	_flick(SCORE)
-	_check(session.phase == Phase.HANDOFF and game.table.ball.state == Football.State.READY,
-		"Flick blocked before Ready")
-	await _shoot(SCORE, Result.TOUCHDOWN, true)
-	_check(session.player == 0 and session.scores == [6, 0] and session.shot == Shot.EXTRA_POINT,
-		"Touchdown earns same player a kick")
-	await _shoot(SCORE, Result.GOOD)
-	_check(session.player == 1 and session.scores == [7, 0], "Possession changes after extra point")
-	for i in 4:
-		await _shoot(SHORT, Result.SHORT)
-	await _shoot(SCORE, Result.TOUCHDOWN)
-	_check(session.remaining == [0, 0] and session.phase == Phase.HANDOFF, "Final kick pending")
-	await _shoot(WIDE, Result.MISS)
-	_check(session.phase == Phase.COMPLETE and session.scores == [7, 6] and session.winner() == 0,
-		"Wide extra point leaves a 7–6 winner")
+	await _capture("opening")
+	# Eight alternating flicks on the same piece of paper, beyond the old limit.
+	for n in 8:
+		await _shoot(SHORT, Result.SHORT, n == 1, 12.0 if n == 0 else 0.0)
+		_check(session.player == (n + 1) % 2 and session.scores == [0, 0], "Unlimited exchange")
+		if n == 0:
+			_check(absf(game.table.ball.angle) > 0.1, "Inherited rotation")
+			await _capture("inherit")
+			await _click(game.restart)
+			await _click(game.cancel)
+	_check(game.table.ball.center.distance_to(Football.START) < 0.05, "Eight equal and opposite flicks")
+	await _shoot(SHORT, Result.SHORT)
+	await _shoot(Vector2(0, -20.7), Result.TOUCHDOWN)
+	_check(session.player == 1 and session.scores == [0, 6] and session.shot == Shot.EXTRA_POINT,
+		"Player 2 scores at bottom from inherited spot")
+	await _kick(false)
+	_check(session.player == 0 and session.scores == [0, 6], "Miss passes to Player 1")
+	for n in 3:
+		await _shoot(SCORE, Result.TOUCHDOWN)
+		_check(session.shot == Shot.EXTRA_POINT and session.player == 0, "Scorer keeps the kick")
+		await _kick(true)
+		if n < 2:
+			await _shoot(OFF, Result.OFF)
+	_check(session.phase == Phase.COMPLETE and session.scores == [21, 6] and session.winner() == 0,
+		"Third extra point wins")
 	_check(game.heading.text == "Player 1 wins!" and game.action.text == "Play again", "Shown winner")
 	await _capture("final")
 	_flick(OFF)
@@ -70,54 +80,80 @@ func _play() -> bool:
 	await _click(game.action)
 	_check(session.player == 1 and session.scores == [0, 0], "Rematch swaps opener")
 
-	# Player 1 goes Off on the sixth regular flick. No regular turns remain.
 	for i in 3:
 		await _shoot(SHORT, Result.SHORT)
 		await _shoot(OFF, Result.OFF)
 	_check(session.offs == [3, 0] and session.shot == Shot.FIELD_GOAL and session.player == 1,
-		"Final Off earns the opponent a field goal")
+		"Third Off awards Player 2 a field goal")
+	var target := game.table.target
 	await _click(game.restart)
 	_check(game.cancel.has_focus(), "Safe default for confirmation")
 	await _click(game.cancel)
-	_check(session.offs == [3, 0] and game.action.has_focus(), "Cancel preserves pending kick")
-	await _shoot(SCORE, Result.GOOD)
-	_check(session.scores == [0, 3] and session.winner() == 1, "Bonus field goal decides match")
-	await _click(game.action)
-	for i in 6:
-		await _shoot(SHORT, Result.SHORT)
-	_check(session.phase == Phase.COMPLETE and game.heading.text == "Draw", "Draw displayed")
-	await _click(game.action)
-	await _click(game.action)
+	_check(session.offs == [3, 0] and session.phase == Phase.READY and not game.card.visible, "Cancel preserves pending kick")
+	_check(game.table.target == target, "Restart cancellation keeps the posts")
+	await _kick(true)
+	_check(session.scores == [0, 3] and session.player == 1, "Field goal preserves normal possession")
+	await _shoot(SHORT, Result.SHORT)
 	_touch(Vector2.ZERO, true)
 	await _click(game.restart)
 	_touch(SCORE, false)
-	_check(session.phase == Phase.CONFIRM_RESTART and session.remaining == [3, 3], "Stale lift ignored")
+	_check(session.phase == Phase.CONFIRM_RESTART and session.scores == [0, 3], "Stale lift ignored")
 	await _click(game.action)
-	_check(session.phase == Phase.HANDOFF and session.player == 0 and session.offs == [0, 0],
-		"Confirmed restart swaps player")
+	_check(session.phase == Phase.READY and not game.card.visible and session.player == 0 and session.offs == [0, 0]
+		and session.scores == [0, 0] and game.table.ball.center == Football.START, "Restart swaps player")
 	return true
 
 
-func _shoot(delta: Vector2, expected: Session.Result, pause := false) -> void:
+func _kick(aim_inside: bool) -> void:
+	var target := game.table.target
+	var x := (target.left + target.right) * 0.5
+	if not aim_inside:
+		x = target.left - 12 if x >= Football.START.x else target.right + 12
+	# Aim for a known crossing point using the actual target for this attempt.
+	var toward := Vector2(x, Table.Kick.LINE_Y) - Football.START
+	await _shoot(toward.normalized() * 29, Result.GOOD if aim_inside else Result.MISS)
+
+
+func _shoot(delta: Vector2, expected: Session.Result, pause := false, offset := 0.0) -> void:
 	var session := game.session
 	var kicker := session.player
 	var kind := session.shot
-	var old_turns := session.remaining.duplicate()
-	_check(session.phase == Phase.HANDOFF and game.card.visible, "Ready requested")
-	await _click(game.action)
-	_check(session.phase == Phase.READY and game.table.ball.center == Football.START
-		and game.table.ball.angle == 0.0 and not game.card.visible, "Same upright mark for both players")
+	var ball := game.table.ball
+	var start := ball.center
+	var angle := ball.angle
+	var down := kicker == 1
+	var inherited := session.plays_from_rest()
+	_check(session.phase == Phase.READY and not game.card.visible and game.table.is_processing_input()
+		and ball.state == Football.State.READY, "Automatic handoff")
+	_check(game.names[kicker].text.begins_with("›") and not game.names[1 - kicker].text.begins_with("›"),
+		"Only the active player has the arrow")
+	_check(ball.attacks_down == down, "Correct target edge")
+	if not inherited:
+		_check(start == (Vector2(188, 104) if down else Football.START)
+			and is_equal_approx(angle, PI if down else 0.0), "Fresh shot on own mark")
+	if shots == 1:
+		_touch(Vector2.ZERO, true)
+		_touch(Vector2(0, 40), false, true)
+		_check(ball.state == Football.State.READY and session.player == 1, "Canceled inherited shot")
 	_check(game.table.kicking == (kind != Shot.REGULAR), "Correct target")
+	var goal := game.table.target
+	if kind == Shot.EXTRA_POINT and not down and shots == 12:
+		await _capture("extra")
 	if kind == Shot.FIELD_GOAL:
 		_touch(Vector2.ZERO, true)
 		_touch(SCORE, false, true)
 		_flick(Vector2.ZERO)
 		_check(session.phase == Phase.READY and session.offs == [3, 0], "Canceled and tapped kick")
+		game.table._layout()
+		_check(game.table.target == goal, "Canceled touches and resize keep the posts")
 		await _capture("kick")
-	_flick(delta)
-	_check(session.phase == Phase.IN_FLIGHT and game.table.ball.velocity.y < 0, "Upward launch")
+	var contact := Vector2(offset, 0)
+	_touch(contact, true)
+	_touch(contact + Vector2(delta.x, -delta.y if down else delta.y), false)
+	_check(session.phase == Phase.IN_FLIGHT and (ball.velocity.y > 0 if down else ball.velocity.y < 0),
+		"Launch toward active edge")
 	if kind != Shot.REGULAR:
-		_check(session.remaining == old_turns and session.offs == [0, 0], "Bonus launch")
+		_check(session.offs == [0, 0], "Bonus launch")
 	if pause:
 		await process_frame
 		await _click(game.restart)
@@ -127,12 +163,29 @@ func _shoot(delta: Vector2, expected: Session.Result, pause := false) -> void:
 		_check(session.phase == Phase.CONFIRM_RESTART and game.table.ball.center == frozen, "Paused")
 		await _click(game.cancel)
 		_check(session.phase == Phase.IN_FLIGHT, "Resumed")
-	for i in 360:
-		if game.card.visible:
+	for i in 300:
+		if not game.hold.is_stopped():
 			break
 		await process_frame
+	_check(goal == game.table.target, "Target stays fixed through the crossing")
+	var settled := ball.center
+	var rotation := ball.angle
+	if expected == Result.TOUCHDOWN and down:
+		await _capture("bottom")
+	_check(not game.card.visible and not game.table.is_processing_input(), "Result hold gates input")
+	_touch(Vector2.ZERO, true)
+	for i in 60:
+		if game.hold.is_stopped():
+			break
+		await process_frame
+	_touch(SCORE, false)
+	_check(game.card.visible == (session.phase == Phase.COMPLETE), "Only the final result opens a card")
+	_check(session.phase in [Phase.READY, Phase.COMPLETE], "Stale lift did not take the next shot")
+	if expected == Result.SHORT:
+		_check(game.table.ball == ball and ball.center == settled and ball.angle == rotation
+			and ball.velocity == Vector2.ZERO and ball.spin == 0.0, "No repositioning after rest")
 	shots += 1
-	_check(game.card.visible and session.last_result == expected and session.last_player == kicker,
+	_check(session.last_result == expected and session.last_player == kicker,
 		"Shot %d expected %s got %s" % [shots, Result.keys()[expected], Result.keys()[session.last_result]])
 	_check(game.points[kicker].text == str(session.scores[kicker]), "HUD reflects score")
 
@@ -145,7 +198,7 @@ func _flick(delta: Vector2) -> void:
 
 func _touch(delta: Vector2, down: bool, canceled := false) -> void:
 	var event := InputEventScreenTouch.new()
-	event.position = game.table.to_global(Table.ORIGIN + Football.START + delta)
+	event.position = game.table.to_global(Table.ORIGIN + game.table.ball.center + delta)
 	event.index = 1
 	event.pressed = down
 	event.canceled = canceled

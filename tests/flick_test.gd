@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_test_stopping()
 	_test_geometry()
 	_test_resolution(table)
+	_test_safe_area()
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 and passed > 0 else 1)
 
@@ -238,8 +239,8 @@ func _test_stopping() -> void:
 		_check(side.state == Football.State.OFF, "Side exit")
 
 
-func _at_rest(pos: Vector2, rotation: float = 0.0) -> Football.State:
-	var ball := Football.new(baseline)
+func _at_rest(pos: Vector2, rotation: float = 0.0, down := false) -> Football.State:
+	var ball := Football.new(baseline, down)
 	ball.center = pos
 	ball.angle = rotation
 	ball.state = Football.State.SLIDING
@@ -248,6 +249,17 @@ func _at_rest(pos: Vector2, rotation: float = 0.0) -> Football.State:
 
 
 func _test_geometry() -> void:
+	_check(_at_rest(Vector2(188, 540), PI, true) == Football.State.TOUCHDOWN, "Bottom overhang")
+	_check(_at_rest(Vector2(188, 532), PI, true) == Football.State.SHORT, "Flush bottom tip")
+	_check(_at_rest(Vector2(188, 528), PI / 2, true) == Football.State.TOUCHDOWN, "Bottom rotated corner")
+	_check(_at_rest(Vector2(188, 568), PI, true) == Football.State.OFF, "Bottom centroid lost")
+	_check(_at_rest(Vector2(188, 20), 0, true) == Football.State.SHORT, "P2 cannot score at top")
+	_check(_at_rest(Vector2(188, 540), PI) == Football.State.SHORT, "P1 cannot score at bottom")
+	var down := Football.new(baseline, true)
+	var flick := Flick.new()
+	flick.begin(0, down.center + Vector2.UP * 70, 0, down)
+	flick.finish(0, down.center + Vector2.DOWN * 40, 0.15, down)
+	_check(down.velocity.y > 0 and down.spin == 0, "Flick through the ball from above")
 	_check(_at_rest(Vector2(188, 35.99)) == Football.State.TOUCHDOWN, "Small supported overhang")
 	_check(_at_rest(Vector2(188, 36.01)) == Football.State.SHORT, "Just inside lip")
 	_check(_at_rest(Vector2(188, -30)) == Football.State.OFF, "Entire triangle beyond lip")
@@ -265,8 +277,8 @@ func _test_resolution(table: Table) -> void:
 	# Same timed diagonal gesture in physical pixels on three different surfaces.
 	for area: Rect2 in [Rect2(0, 0, 432, 780), Rect2(0, 0, 864, 1560), Rect2(12, 80, 1080, 2200)]:
 		table.transform = Table.fit_to_area(area)
-		var scale_factor := area.size.x / 432.0
-		var from := area.get_center() + Vector2(16, 202) * scale_factor
+		var scale_factor := minf(area.size.x / 432.0, area.size.y / 812.0)
+		var from := area.get_center() + Vector2(16, 186) * scale_factor
 		var to := from + Vector2(30, -40) * scale_factor
 		var ball := Football.new(baseline)
 		var flick := Flick.new()
@@ -276,3 +288,18 @@ func _test_resolution(table: Table) -> void:
 		_check(ball.velocity.is_equal_approx(expected), "Normalized direction and speed %s" % area.size)
 		_check(is_equal_approx(ball.spin, 16 * expected.y * 0.00023), "Normalized contact %s" % area.size)
 	table.transform = original
+
+
+func _test_safe_area() -> void:
+	var view := Rect2(0, 0, 432, 936)
+	var screen := Transform2D(0.0, Vector2(3, 3), 0.0, Vector2(6, 12))
+	var safe := Table.safe_view_area(view, screen, Rect2(6, 192, 1296, 2526))
+	_check(safe.is_equal_approx(Rect2(0, 60, 432, 842)), "Notch and home inset in view units")
+	_check(Table.safe_view_area(view, screen, Rect2()) == view, "No safe area reported")
+	_check(Table.safe_view_area(view, screen, Rect2(2000, 0, 200, 200)) == view, "Stale insets")
+	var partial := Table.safe_view_area(view, screen, Rect2(-30, 12, 1206, 3000))
+	_check(partial.is_equal_approx(Rect2(0, 0, 390, 936)), "Clip safe bounds to viewport")
+	for area: Rect2 in [safe, partial, Rect2(0, 24, 768, 980), Rect2(0, 44, 320, 492)]:
+		var fitted := Table.fit_to_area(area) * Rect2(Vector2.ZERO, Table.DESIGN)
+		_check(area.grow(0.001).encloses(fitted) and fitted.get_center().is_equal_approx(area.get_center()),
+				"Entire board and HUD fit safe area %s" % area)

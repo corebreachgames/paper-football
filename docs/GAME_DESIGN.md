@@ -14,7 +14,7 @@ Give a solo player a reason to try one more flick and two friends a quick match 
 
 Both modes use the same table and flick. The [decision log](DECISIONS.md) distinguishes confirmed rules from prototype choices.
 
-1. **Line up.** The football starts near the bottom of the portrait screen. The far lip stays visible with space beyond it.
+1. **Line up.** On a fresh play, start near your own edge. On a handoff after a short shot, leave the paper where it stopped. The red boundary shows the current target.
 2. **Flick.** Swipe from the football in any direction, or start just behind it and swipe through it. Direction sets aim and release speed sets power. Flick through the center of mass for a straight slide without spin. Flick to either side to rotate the paper in opposite directions. A tap cancels.
 3. **Read the result.** Wait for both sliding and rotation to stop unless the paper falls. Hold the final view briefly and mark the decisive edge in ink. Show “Short”, “Off” or “Touchdown”.
 
@@ -22,10 +22,10 @@ Both modes use the same table and flick. The [decision log](DECISIONS.md) distin
 
 - **Touchdown.** Award six points, immediately clear both players’ Off counts and give the scorer one extra-point attempt worth one point.
 - **Off.** When a regular flick sends the football off any edge, add one Off to the player who flicked it. Count each player separately. A short shot leaves both counts unchanged.
-- **Field goal.** On a player’s third Off, their opponent gets one field-goal attempt worth three points. Clear both counts when the opponent takes the kick, whether it scores or misses. Showing the prompt or canceling a gesture does not reset the counts.
-- **Both kicks play identically.** Flick from the same mark toward the same sketched uprights, with the same spin, power and success rule. The center of mass must cross the goal line strictly between the posts. A miss earns zero and preserves points already scored.
+- **Field goal.** On a player’s third Off, their opponent gets one field-goal attempt worth three points. Clear both counts when the opponent takes the kick, whether it scores or misses. Setting up the kick or canceling a gesture leaves the counts unchanged.
+- **Both kicks play identically.** The narrower uprights appear at a random horizontal position for each attempt. They stay there until the kick resolves, including through canceled gestures or pauses. Flick from the kicker’s own starting mark toward the opposite uprights, with the same spin, power and success rule. The center of mass must cross the goal line strictly between the posts. A miss earns zero and preserves points already scored.
 
-**Proposed turn order.** Take the field goal immediately as a bonus, then give the kicker their normal turn if one remains. Kicks never add Offs. Resolve any earned kick before declaring the result, even after the last regular turn.
+**Turn order.** A touchdown or Off ends the exchange. After a touchdown, the scorer kicks the extra point and the opponent starts the next exchange. After an Off, the opponent starts the next exchange, taking any earned field goal first. Kicks never add Offs. Each kick and each new exchange starts with a fresh placement.
 
 ## Edge cases for regular flicks
 
@@ -41,9 +41,9 @@ Both modes use the same table and flick. The [decision log](DECISIONS.md) distin
 
 **Practice.** Show touchdowns per regular flick and extra points made. The extra point also lets players practice the field-goal mechanic. With no opponent, Offs trigger no field goals. One tap resets the paper after a completed turn.
 
-**Pass-and-play.** Alternate regular flicks up-screen from the same mark. Start by testing three regular turns each. Show both scores, Off counts and turns remaining. At each handoff, identify the next player and shot type. Wait for “Ready” before accepting a flick.
+**Pass-and-play.** Keep the phone upright and the table fixed. Player 1 opens toward the top. Player 2 attacks the bottom. Alternate one regular flick each, without a turn limit. A supported stop short of the active goal passes the exact position and angle to the opponent, including stops over the wrong edge. Show both scores, attack directions and Off counts. The arrow beside the active player moves automatically after the brief result display. Flick again without a confirmation tap, including on bonus kicks.
 
-Show the winner or a draw when play ends. Confirm a mid-match restart. Restart clears both scores, turns, Off counts and pending kicks, then swaps the starting player.
+**First to 21.** Finish the earned kick before checking for a winner, even when a touchdown already brought the score to 21 or more. A field goal can also win. Show the final score and offer a rematch. Confirm mid-match restarts. Restart and rematch clear both scores, Off counts and pending kicks, then swap the opener. Players keep their original scoring edges.
 
 ## Look and feel
 

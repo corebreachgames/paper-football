@@ -2,7 +2,7 @@ extends RefCounted
 
 enum State { READY, SLIDING, SHORT, TOUCHDOWN, OFF }
 
-# Logical tabletop coordinates, with the scoring edge at y = 0.
+# The table stays fixed. Player 1 attacks y = 0, Player 2 attacks y = TABLE.y.
 const TABLE := Vector2(376, 568)
 const START := Vector2(188, 464)
 const Tuning := preload("res://scripts/football_tuning.gd")
@@ -15,10 +15,27 @@ var angle := 0.0
 var velocity := Vector2.ZERO
 var spin := 0.0
 var state := State.READY
+var attacks_down := false
 
 
-func _init(settings: Tuning = DEFAULT_TUNING) -> void:
+func _init(settings: Tuning = DEFAULT_TUNING, down := false) -> void:
 	tuning = settings
+	attacks_down = down
+	if down:
+		center.y = TABLE.y - START.y
+		angle = PI
+
+
+func play_from_rest(down: bool) -> void:
+	# A short shot is already stationary. Keep the exact pose for the next flick.
+	if state == State.SHORT:
+		attacks_down = down
+		state = State.READY
+
+
+func relative_to_goal(point: Vector2) -> Vector2:
+	# Measure depth from the current target without moving the ball or touch coordinates.
+	return Vector2(point.x, TABLE.y - point.y) if attacks_down else point
 
 
 func launch(contact: Vector2, impulse: Vector2) -> void:
@@ -80,8 +97,8 @@ func _overhangs() -> bool:
 	var right := -INF
 	var depth := 0.0
 	for i in points.size():
-		var a := points[i]
-		var b := points[(i + 1) % points.size()]
+		var a := relative_to_goal(points[i])
+		var b := relative_to_goal(points[(i + 1) % points.size()])
 		depth = maxf(depth, -a.y)
 		if (a.y < 0.0) == (b.y < 0.0):
 			continue

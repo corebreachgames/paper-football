@@ -1,18 +1,80 @@
 # Paper Football · Playtest notes
 
-## Local two-player match
+## Randomized kicks
 
-Run `godot --path .` from the repository root. Keep the phone upright and hand it to the player named on the card. Tap **Ready** and flick up from the triangle. Each player has three regular flicks. A touchdown gives the scorer an extra point attempt. A third Off gives the opponent a field goal. For either kick, send the center across the red line between the posts.
+Reduced post spacing from 136 to 88 units. With seed 2103 the crossing test sampled 1,000 placements and found 239 distinct positions. A center crossing at x = 188 scored 386 times. This measures the opening for a straight shot. Human accuracy still needs phone testing.
 
-**Restart** pauses the match for confirmation. **Cancel** preserves the current shot. **Play again** starts a fresh match with the opposite player going first.
+The 28-shot headless and rendered replays aimed at the actual target, checked a deliberate miss and verified that the posts stayed fixed through restart cancellation, canceled touches, layout refresh and flight. Compare [Player 1’s extra point](../screenshots/kick-targets/extra.png) with [Player 2’s field goal](../screenshots/kick-targets/kick.png).
 
-Run `./tests/run.sh` to repeat the rules, scene and movement tests. The rules test completed 8,254 paths covering both openers, every six-turn combination of Short, Off and touchdown with a made or missed kick, plus both field goal outcomes. It also checks invalid commands, restarts, and post and line boundaries.
+## First to 21 · fixed-table matches
 
-The viewport replay uses mouse clicks and simulated touch flicks. It played three matches, then loaded a fresh scene and played one more shot. A missed final extra point left Player 1 ahead 7–6. Player 2 won the rematch 3–0 with a field goal after the last regular flick. Six short shots produced a draw. Canceling a field goal gesture preserved all three Offs. Pausing and resuming a moving football preserved its trajectory.
+Run `godot --path .`. Keep the phone upright. Flick up as Player 1 or down as Player 2. Follow the arrow beside the active player. No confirmation tap is needed. After a short, flick the paper from the exact spot and angle left by the other player. A touchdown or Off ends that exchange. Flick between the posts for an earned kick. **Restart** asks for confirmation and **Cancel** preserves the shot. **Play again** changes the opener.
 
-[Handoff](../screenshots/handoff.png) · [Field goal](../screenshots/kick.png) · [Final result](../screenshots/final.png)
+Godot 4.7.2 passed 87 checks, 96 movement traces, 8,254 simulated matches and all four simulated rendering rates. The rules suite extends six-flick openings to a win and separately tests 1,000 handoffs, a winning field goal and both outcomes of the kick after reaching 21.
 
-Still to test with two people on a phone — handoff clarity, kick difficulty, match length and whether players understand that a field goal is a bonus. The three-turn limit and 136-unit post spacing are prototype choices.
+The 28-shot headless and rendered replays used synthetic touch and mouse input. They verified automatic handoffs without confirmation taps, ignored releases from the result hold, the active arrow, inherited rotation, opposite targets, a downward touchdown, a 21–6 finish, a downward field goal, retained possession after that kick and restart. The captures below use a 390 × 844 desktop window.
+
+[Opening](../screenshots/kick-targets/opening.png) · [Handoff](../screenshots/kick-targets/inherit.png) · [Bottom touchdown](../screenshots/kick-targets/bottom.png) · [Field goal](../screenshots/kick-targets/kick.png) · [Final](../screenshots/kick-targets/final.png)
+
+Still to test on phones with two people — reaching balls near either edge, downward flick comfort, direction clarity and match duration. Earlier entries below describe the previous rules and builds.
+
+## Mobile development builds · 0.1.0 (1)
+
+- Godot 4.7.2 on macOS passed 80 checks including inset conversion, viewport clipping and small-screen fits, 96 movement traces, 8,254 simulated matches, the 22-shot replay and four frame rates. All three export presets passed 300-frame pack startup.
+- The debug APK passed signature and alignment checks. On a read-only Android API 37 ARM64 emulator at 1080 × 2400, Ready and a swipe produced a short shot and a Player 2 handoff. Android System UI briefly stalled on first boot. The repeat launch and handoff completed. The unsigned release AAB passed bundletool validation.
+- Xcode 27.2 built unsigned Debug and Release for ARM64 devices and created an unsigned release archive. Both iPhone and iPad manifests specify portrait. The x86_64 simulator build linked but installation failed on the ARM64-only iOS 27.2 runtime.
+- Godot emitted a splash property warning on iOS export and scan-thread and ObjectDB shutdown warnings after Android bundle export. Neither prevented packaging. Physical-device touch, safe areas, resume, performance and signed distribution still need testing. See [mobile builds](MOBILE_BUILDS.md).
+
+## Overdrive · Notebook polish
+
+**12 of 12 passes completed, 11 retained and one reverted.** The baseline was the uncommitted notebook art pass on top of 5dda080. Each numbered change below was replayed separately in Godot 4.7.2 on macOS. Input and match evidence uses synthetic pointer events.
+
+1. **Touch sampling — retained.** Six queued drags yielded one movement sample before and six immediately afterward. Cancel preserved all turns and the 22-shot match replay passed. The table restores the previous input setting on exit.
+2. **Touch feedback — retained.** The old tint sat directly under the finger. Side strokes and a release prompt now appear on contact and clear on the first launch frame. The canceled touch still allowed the scoring flick.
+3. **Paper shadow — retained.** Three translucent offsets replace the hard gray strip. The shadow compresses on touch and stays on the desk side during a slide. The first window replay timed out after the kick. Rendering selected frames through the same sequence completed the near miss.
+4. **Sliding feedback — retained.** A strong release left three short pen strokes behind the triangle. They faded with speed and vanished at rest and at the goal line. The same shot still ended at a touchdown.
+5. **Scoring animation — retained.** A 280 ms ink circle writes +6 and +1 beside the two successful shots. The replay verified 7 points, unchanged resting pose and no remaining mark on the next launch.
+6. **Arrow across the lip — reverted.** The side label masked the red line on the 3.25-unit miss. Restored the preceding version and verified that the near-miss screenshot matched it byte for byte.
+7. **Near-miss tab — retained.** Just short now points at the closest corner from outside the table for gaps up to 14 units. The 3.25-unit miss left both red lines visible and the scoring shot had no miss label.
+8. **Turn transitions — retained.** The scorer stays underlined during the result. The card then says whether to keep or pass the phone. The capture loop observed 50 physics ticks to a short-shot handoff and 62 after a score, down from 68 for both. Ready is still required.
+9. **Bonus kicks — retained.** The word KICK used to sit behind the paper. The new instruction sits above the table and two guide arrows disappear on launch. The +1 mark cleared the uprights. The 22-shot replay also passed the final field goal.
+10. **Fast rematches — retained.** Two draws reached Play again in 38 ticks each instead of 50. The final strip named Player 2 then Player 1 as the next starter. A stray touch before Ready consumed no turn.
+11. **Small-screen hierarchy — retained.** At 360 × 640 both score slips fit larger numerals, 15-unit turn labels and explicit Off counts out of three. The heavier Ready text stayed within its original tap target.
+12. **Frame pacing — retained.** Retained static desk and page draw commands. Two four-shot trials per build counted 477 page redraws each before and 4 each after. The 95th percentile frame intervals varied from 15.5–61.0 ms before and 12.2–16.8 ms after, with changing window focus. One empty sample was excluded and rerun. This demonstrates reduced script work only.
+
+### Comparison frames
+
+Both columns replay the same inputs at 432 × 780 and 60 simulated FPS. The capture driver rendered selected frames after two full-window comparison attempts timed out. Frame pacing was measured separately with regular rendering.
+
+| Moment | Original | Retained |
+|---|---|---|
+| Contact | [Before](../screenshots/overdrive/before/touch.png) | [After](../screenshots/overdrive/after/touch.png) |
+| Release | [Before](../screenshots/overdrive/before/launch.png) | [After](../screenshots/overdrive/after/launch.png) |
+| Slide | [Before](../screenshots/overdrive/before/slide.png) | [After](../screenshots/overdrive/after/slide.png) |
+| Touchdown | [Before](../screenshots/overdrive/before/td.png) | [After](../screenshots/overdrive/after/td.png) |
+| Extra point | [Before](../screenshots/overdrive/before/posts.png) | [After](../screenshots/overdrive/after/posts.png) |
+| Kick good | [Before](../screenshots/overdrive/before/good.png) | [After](../screenshots/overdrive/after/good.png) |
+| Handoff | [Before](../screenshots/overdrive/before/handoff.png) | [After](../screenshots/overdrive/after/handoff.png) |
+| Near miss | [Before](../screenshots/overdrive/before/near.png) | [After](../screenshots/overdrive/after/near.png) |
+
+Additional checks include the [rejected overlay](../screenshots/overdrive/rejected.png), [tall phone contact](../screenshots/overdrive/after/tall.png), [third Off](../screenshots/overdrive/after/kick.png), [7–6 result](../screenshots/overdrive/after/final.png) and [maximum score](../screenshots/overdrive/after/maximum.png).
+
+### Final verification
+
+The 72 regression checks, 96 movement traces, 8,254 rule paths, 22-shot scene replay and 30/60/120/144 FPS checks passed. The movement CSV matched the baseline byte for byte. Physics, gesture math, tuning, project settings, kick adjudication and match rules were unchanged. A separate 360 × 640 replay completed four matches in 30 shots and verified restoration of input accumulation on exit. The universal macOS build launched.
+
+### Physical-device checks still needed
+
+- Compare short, fast and off-center flicks on iOS and Android at 60 and 120 Hz. Check thumb occlusion, perceived release delay, accidental launches, cancellation and resuming after backgrounding.
+- Check the shadow, sliding strokes, kick guides and near-miss pointer on small screens in daylight. Confirm scoreboard legibility, safe areas and whether the ink animation distracts from the overhang.
+- Hand the phone between two players. Check whether they know who kicks next and have time to read a result before rematching.
+- Profile frame intervals, input overhead, heat and battery use over repeated games on a lower-end phone. The desktop results do not establish mobile performance.
+
+## Notebook art pass
+
+The [asset manifest and screenshots](../README.md) cover 390 × 844, 540 × 960 and 768 × 1024 desktop windows. A centered touchdown exposed an overlap between the tip and the scoring label. The label now clears as the football approaches the far edge. The red boundary stays fixed. A 21–0 scripted match verified double-digit score spacing.
+
+All 14 SVGs loaded. The football texture matched the simulation vertices at five rotations. The gameplay suite passed with the new art. Physical-device readability and touch feedback still need human review.
 
 ## Single-flick prototype
 

@@ -33,3 +33,6 @@ extends Resource
 @export var football_size := Vector2(104, 54):
 	set(value):
 		football_size = value.max(Vector2.ONE)
+
+## Distance between upright centers for both extra points and field goals.
+@export_range(56, 200, 2) var post_spacing: int = 88

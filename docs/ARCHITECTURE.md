@@ -9,10 +9,10 @@
 | Input | Track one pointer. Map timestamped samples to table coordinates. Emit a contact point and impulse together, or cancel. |
 | Simulation | Advance position and angle at a fixed step. Apply sliding friction and angular damping. Report motion, rest or loss of support. |
 | Rules | Judge a regular flick or a kick. Return one outcome without touching the scene or score. |
-| Session | Track regular turns, both scores, each player’s Off count and any pending kick. Apply each outcome once. |
+| Session | Track possession, both scores, each player’s Off count and any pending kick. Apply each outcome once. |
 | View | Draw the table and paper from simulation coordinates. Show the session state, animate an outcome and relay UI actions. |
 
-The current prototype runs [Football](../scripts/football.gd) at 120 physics ticks per second. It takes a table-space contact point, a launch vector and elapsed time. It has no dependency on pointer events or rendering. The [match scene](../scenes/match.tscn) embeds the practice table and adds the scoreboard and handoff controls. Both players use the same upright portrait view and table transform.
+The current prototype runs [Football](../scripts/football.gd) at 120 physics ticks per second. It takes a table-space contact point, a launch vector and elapsed time. It has no dependency on pointer events or rendering. The [match scene](../scenes/match.tscn) embeds the practice table and adds the scoreboard and match controls. Both players share a fixed 432 × 812 portrait canvas. The extra space below the table keeps the bottom overhang clear of the controls.
 
 ## Tuning
 
@@ -20,6 +20,7 @@ Edit [football_tuning.tres](../resources/football_tuning.tres) in the Godot Insp
 
 | Control | Default | Meaning |
 |---|---|---|
+| Post spacing | 88 | Distance between upright centers for both kicks, with a 24-unit minimum margin at each sideline |
 | Minimum swipe distance | 8 | Ignore shorter movements, in table units |
 | Minimum / maximum flick speed | 125 / 1350 | Reject slower launches and cap faster ones, in units/s |
 | Flick sensitivity | 25 | Multiply the square root of adjusted gesture speed by this value |
@@ -37,16 +38,18 @@ The response curve uses only swipe speed. It applies the same gain at every star
 
 ## Match transitions
 
-[MatchSession](../scripts/match_session.gd) owns the rules without a scene or UI dependency. Each shot moves from handoff through Ready to in flight. A result leads to another handoff or completion. Restart confirmation suspends the current phase and pauses motion. Cancel resumes the phase with any unfinished gesture discarded. Restart swaps the opener and returns to handoff.
+[MatchSession](../scripts/match_session.gd) owns the rules without a scene or UI dependency. The scene automatically advances the internal handoff to Ready when it prepares the ball. A valid flick starts flight. A result leads to another handoff or completion. Restart confirmation suspends the current phase and pauses motion. Cancel resumes the phase with any unfinished gesture discarded. Restart swaps the opener and returns to handoff.
 
-The table reports accepted launches and results through signals. [Kick](../scripts/kick.gd) tests both bonus shots with the same goal line at y = 84 and posts at x = 120 and 256. The view freezes the first crossing and holds each result for 0.55 seconds before showing the next prompt.
+The table reports accepted launches and results through signals. [Kick](../scripts/kick.gd) tests both bonus shots at depth 84 from the active edge with a shared 88-unit opening. At setup, sample the left upright uniformly from x = 24 through 264. Keep the resulting target for rendering, aim indicators and the swept crossing test. Redraws and canceled gestures do not resample it. Player 2 uses depth 568 − y for touchdown and kick tests. Input, position and angle always stay in table coordinates. The view freezes the first crossing. Results stay visible for 0.40 seconds after a miss, 0.50 seconds after a score or 0.30 seconds at match end. Input stays disabled during this hold. The next shot requires a fresh press. Only restart confirmation and the final result open a card.
 
-Track the next regular turn separately from the kicker. Accept a launch only when ready. Each regular flick consumes one turn. Follow the [scoring rules](GAME_DESIGN.md) in this order.
+The table requests individual input samples while active and restores the previous setting on exit. A separate page layer retains static drawing commands during motion. Ink animations and the 14-unit near-miss cue are presentation only.
+
+Track the next regular turn separately from the kicker. Accept a launch only when ready. Each regular flick sets the opponent as the next regular player. There is no turn budget. Follow the [scoring rules](GAME_DESIGN.md) in this order.
 
 1. On a touchdown, award six and clear both Off counts immediately. Queue an extra point for the scorer.
-2. On an Off, increment only the shooter’s count. At three, queue a field goal for the opponent. A short shot changes neither count.
+2. On an Off, increment only the shooter’s count. At three, queue a field goal for the opponent. A short shot changes neither count. Re-arm the stationary football in place with the new target. Only a fresh exchange or kick uses the shooter’s starting pose.
 3. On a valid field-goal launch, clear both counts, even if the kick later misses. A canceled swipe leaves the kick pending. Award one for a successful extra point or three for a successful field goal.
-4. Neither kick consumes a regular turn or creates an Off. Resolve the kick before resuming regular play or ending the match. Restart discards pending shots and resets all counters.
+4. Neither kick consumes a regular turn or creates an Off. After the kick, end the match if the kicker has at least 21 points. Otherwise resume regular play. Restart discards pending shots and resets all counters.
 
 ## Shot resolution
 
@@ -65,6 +68,6 @@ Both kicks use one setup, simulation and crossing test. Place the goal line befo
 | Touch sampling changes power or spin | Replay centered and mirrored flicks at different sample rates. Compare distance and angle on two phones. |
 | A rotating corner scores too early | Test flush, just over, spin back, exact balance and fall cases. Compare the final frame with the call. |
 | A second finger, mouse emulation or resume fires twice | Track the initiating pointer, cancel unfinished gestures on focus loss and require a new press after resume or handoff. |
-| A kick changes the wrong turn or score | Test both players at two Offs, then a touchdown or third Off. Cover canceled, missed and made kicks, restart and the last turn. |
+| A kick changes the wrong turn or score | Test both players at two Offs, then a touchdown or third Off. Cover canceled, missed and made kicks, restart and a kick that decides the winner. |
 
 Run rule and session checks headlessly with explicit failure exits. Use rendered captures for layout and edge calls, then real phones for flick feel. See the [milestones](ROADMAP.md) for acceptance criteria.

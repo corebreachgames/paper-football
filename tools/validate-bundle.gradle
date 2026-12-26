@@ -1,0 +1,10 @@
+// Use the bundletool already resolved by Godot's Android Gradle plugin.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def pluginClasspath = root.buildscript.configurations.classpath
+    root.tasks.register("validateLocalBundle", JavaExec) {
+        classpath = pluginClasspath
+        mainClass = "com.android.tools.build.bundletool.BundleToolMain"
+        args "validate", "--bundle=" + root.property("localBundle")
+    }
+}

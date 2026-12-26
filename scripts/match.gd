@@ -6,6 +6,7 @@ const Football := preload("res://scripts/football.gd")
 const Shot := Session.Shot
 const Phase := Session.Phase
 const Result := Session.Result
+const PAUSE_ICON := preload("res://assets/icons/pause.svg")
 
 var session := Session.new()
 @onready var table: Table = $Table
@@ -35,23 +36,36 @@ func _ready() -> void:
 	action.pressed.connect(_on_action)
 	restart.pressed.connect(_on_restart)
 	cancel.pressed.connect(_on_cancel)
-	hold.timeout.connect(_refresh)
-	_refresh()
+	hold.timeout.connect(_handoff)
+	status.draw.connect(_draw_pause)
+	_handoff()
+
+
+func _active_player() -> int:
+	if not hold.is_stopped():
+		return session.last_player
+	return -1 if session.phase == Phase.COMPLETE else session.player
+
+
+func _draw_pause() -> void:
+	if session.phase == Phase.CONFIRM_RESTART:
+		status.draw_texture_rect(PAUSE_ICON, Rect2(24, 12, 24, 24), false)
 
 
 func _on_layout(fit: Transform2D) -> void:
 	hud.transform = fit
 
 
-func _on_action() -> void:
+func _handoff() -> void:
 	if session.ready_up():
-		table.prepare_shot(session.shot != Shot.REGULAR)
-	elif session.restart():
-		hold.stop()
-		table.prepare_shot(false)
-	else:
-		return
+		table.prepare_shot(session.shot != Shot.REGULAR, session.player == 1, session.plays_from_rest())
 	_refresh()
+
+
+func _on_action() -> void:
+	if session.restart():
+		hold.stop()
+		_handoff()
 
 
 func _on_restart() -> void:
@@ -62,8 +76,7 @@ func _on_restart() -> void:
 func _on_cancel() -> void:
 	if session.cancel_restart():
 		_refresh()
-		if not card.visible:
-			restart.grab_focus()
+		restart.grab_focus()
 
 
 func _on_launch() -> void:
@@ -82,14 +95,18 @@ func _on_kick(good: bool) -> void:
 
 
 func _show_result() -> void:
-	# Keep the decisive pose visible before the handoff covers the table.
-	hold.start()
+	if session.last_points > 0:
+		table.feedback.score(Table.ORIGIN + table.ball.center, Table.DESIGN.x,
+			session.last_points, table.kicking)
+	# Keep the decisive pose visible briefly before enabling the next flick.
+	var duration := 0.50 if session.last_points > 0 else 0.40
+	hold.start(0.30 if session.phase == Phase.COMPLETE else duration)
 	_refresh()
 
 
 func _shot_text() -> String:
 	if session.shot == Shot.REGULAR:
-		return "Regular flick"
+		return "First to %d" % Session.TARGET_SCORE
 	var label := "Extra point" if session.shot == Shot.EXTRA_POINT else "Field goal"
 	return "%s  ·  +%d" % [label, session.kick_points()]
 
@@ -125,43 +142,33 @@ func _refresh() -> void:
 		table.flick.cancel()
 	table.queue_redraw()
 	for i in 2:
-		var active := not complete and i == session.player
+		var active := i == _active_player()
 		names[i].text = ("›  " if active else "") + "PLAYER %d" % (i + 1)
-		names[i].modulate = Color("#82deff") if active else Table.PAPER
 		points[i].text = str(session.scores[i])
-		var left := session.remaining[i]
-		counts[i].text = "%d %s left   ·   %d Off" % [
-			left, "turn" if left == 1 else "turns", session.offs[i]]
+		counts[i].text = "%s  ·  Offs %d/%d" % ["Down ↓" if i == 1 else "Up ↑", session.offs[i], Session.OFF_LIMIT]
 
-	card.visible = confirming or (not holding and (phase == Phase.HANDOFF or complete))
+	card.visible = confirming or (complete and not holding)
 	restart.visible = not confirming and not complete and not holding
 	cancel.visible = confirming
-	status.text = "P%d   ·   %s" % [session.player + 1, _shot_text()]
+	status.text = _shot_text()
 	if holding:
 		status.text = _result_text()
 	elif confirming:
 		status.text = "Match paused"
 	elif complete:
-		status.text = "Match complete"
-	elif phase == Phase.HANDOFF:
-		status.text = "Both players flick up"
+		status.text = "Player %d starts next" % (2 - session.starter)
 	if not card.visible:
 		return
 	caption.text = _result_text()
 	if confirming:
 		caption.text = "RESTART MATCH"
 		heading.text = "Start over?"
-		detail.text = "Scores and turns will reset."
+		detail.text = "Restart clears both scores."
 		action.text = "Restart"
 		cancel.grab_focus()
 	elif complete:
 		var winner := session.winner()
-		heading.text = "Draw" if winner < 0 else "Player %d wins!" % (winner + 1)
+		heading.text = "Player %d wins!" % (winner + 1)
 		detail.text = "Final score    %d  –  %d" % [session.scores[0], session.scores[1]]
 		action.text = "Play again"
-		action.grab_focus()
-	else:
-		heading.text = "Player %d" % (session.player + 1)
-		detail.text = _shot_text()
-		action.text = "Ready"
 		action.grab_focus()

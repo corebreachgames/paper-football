@@ -2,3 +2,16 @@
 .DS_Store
 export_credentials.cfg
 /builds/
+/android/
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.cer
+*.pem
+*.key
+*.p8
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*

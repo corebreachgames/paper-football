@@ -17,3 +17,4 @@ angular_deceleration = 0.0
 spin_sensitivity = 0.00012
 maximum_angular_velocity = 18.0
 football_size = Vector2(104, 54)
+post_spacing = 88
