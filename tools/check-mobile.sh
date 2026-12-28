@@ -3,10 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+if [[ -x "$HOME/.local/bin/godot-test" ]]; then
+    export GODOT_BIN="${GODOT_BIN:-$HOME/.local/bin/godot-test}"
+fi
 
 tests/run.sh
 tools/mobile.py android-debug --smoke
 tools/mobile.py android-bundle --smoke
+PYTHONPATH=tools python3 tests/play_symbols_test.py
 check_ios() {
     local config=$1 target=$2 log="builds/$2.log"
     shift 2

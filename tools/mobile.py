@@ -10,6 +10,8 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
+import play_symbols
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "builds"
 GODOT = os.getenv("GODOT_BIN") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
@@ -54,19 +56,22 @@ def prepare(source, ios):
     shutil.copyfile(ROOT / "project.godot", source / "project.godot")
     presets = (ROOT / "export_presets.cfg").read_text()
     config = configparser.ConfigParser(interpolation=None)
+    config.optionxform = str  # Preserve case in Godot preset names and options.
     config.read_string(presets)
     apk, apple, bundle = (config[f"preset.{i}.options"] for i in range(3))
     if not (apk["version/code"] == bundle["version/code"] == apple["application/version"].strip('"')):
         raise SystemExit("Keep the Android version codes and iOS build number in sync.")
     if not (apk["package/unique_name"] == bundle["package/unique_name"] == apple["application/bundle_identifier"]):
         raise SystemExit("The mobile application IDs disagree.")
-    if apple["application/export_project_only"] != "true" or bundle["package/signed"] != "false":
-        raise SystemExit("Expected an Xcode project and an unsigned Android bundle.")
+    if apple["application/export_project_only"] != "true":
+        raise SystemExit("Expected an iOS project-only preset.")
+    # Only the staging copy is unsigned. Keep the editor preset and APK signing intact.
+    bundle["package/signed"] = "false"
     if ios:
         # Godot 4.7 insists on a team even for project-only exports.
-        presets = presets.replace("application/export_project_only=true",
-                                  'application/export_project_only=true\napplication/app_store_team_id="0000000000"')
-    (source / "export_presets.cfg").write_text(presets)
+        apple["application/app_store_team_id"] = '"0000000000"'
+    with (source / "export_presets.cfg").open("w") as output:
+        config.write(output, space_around_delimiters=False)
     run(GODOT, "--headless", "--path", source, "--import", "--quit-after", "120", "--max-fps", "60")
 
 
@@ -113,7 +118,8 @@ def main():
     preset, name = TARGETS[args.target]
     ios = preset == "iOS"
     debug = args.target.endswith("-debug")
-    print(args.target, run(GODOT, "--version"), flush=True)
+    version = run(GODOT, "--version")
+    print(args.target, version, flush=True)
     if ios:
         os.environ.setdefault("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
         run("xcrun", "--sdk", "iphoneos", "--show-sdk-version")
@@ -133,6 +139,7 @@ def main():
             run(GODOT, "--headless", "--main-pack", pack, "--quit-after", "300", cwd=temp)
             print("Pack startup passed")
         if args.target == "android-bundle":
+            symbols = play_symbols.symbol_archive(version, OUT / "android/symbols")
             command.append("--install-android-build-template")
         run(*command, "--export-debug" if debug else "--export-release", preset, folder / name, timeout=900)
         if ios:
@@ -145,6 +152,7 @@ def main():
         else:
             verify_android(folder / name, tools)
             if args.target == "android-bundle":
+                play_symbols.embed(folder / name, symbols)
                 gradle = source / "android/build"
                 run(gradle / "gradlew", "--offline", "-I", ROOT / "tools/validate-bundle.gradle",
                     f"-PlocalBundle={folder / name}", "validateLocalBundle", cwd=gradle)

@@ -1,6 +1,7 @@
 .godot/
 .DS_Store
 export_credentials.cfg
+/bin/
 /builds/
 /screenshots/
 /android/
@@ -16,3 +17,5 @@ export_credentials.cfg
 *.provisionprofile
 .env
 .env.*
+
+__pycache__/

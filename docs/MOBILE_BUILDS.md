@@ -6,7 +6,7 @@ Run from the repository root. All output stays in ignored `builds/`. The scripts
 |---|---|
 | `tools/mobile.py android-debug` | Locally debug-signed ARM64 APK in `builds/android/PaperFootball-debug.apk` |
 | `tools/mobile.py ios-debug` | Fresh Xcode project under `builds/ios/debug-*/` |
-| `tools/mobile.py android-bundle` | Unsigned release AAB in `builds/android/PaperFootball-unsigned.aab` |
+| `tools/mobile.py android-bundle` | Unsigned release AAB with full native debug symbols in `builds/android/PaperFootball-unsigned.aab` |
 | `tools/mobile.py ios-release` | Xcode project with the release Godot engine under `builds/ios/release-*/` |
 | `tools/check-mobile.sh` | Regression suite, three headless pack launches, all four exports and unsigned ARM64 Debug and Release device builds |
 
@@ -49,7 +49,17 @@ The inspected 4.7.2 simulator archive contains x86_64 code only. The installed i
 
 ## Android release
 
-Run `tools/mobile.py android-bundle`. The script uses the matching Godot Gradle template, checks the archive and invokes the Gradle plugin's bundletool validator offline. An AAB cannot be installed directly with adb.
+Build from the release checkout with the project exporter. A direct Godot editor export skips the native symbol step.
+
+```sh
+GODOT_BIN="$HOME/.local/bin/godot-test" tools/mobile.py android-bundle --smoke
+```
+
+The first build uses `curl` to download the official [Godot Android release symbols](https://github.com/godotengine/godot/releases/expanded_assets/4.7.2-stable) (about 744 MiB). The exporter checks the SHA-256 digest on every use. For offline builds, place the original ZIP in `builds/android/symbols/` and populate the Gradle cache in advance. Install Android NDK `29.0.14206865` in the SDK or set `ANDROID_NDK_HOME` to an NDK with `llvm-objcopy` and `llvm-readelf`.
+
+The exporter embeds full debug files under `BUNDLE-METADATA/com.android.tools.build.debugsymbols/` before signing. It checks the ELF build ID and debug sections for every native library and runs bundletool validation before replacing the output. If the build fails, stop. Any previous AAB at the output path belongs to an earlier build.
+
+When upgrading Godot, update `VERSION` and `SHA256` in `tools/play_symbols.py` using the official `template_release.android.zip` symbol asset for the matching templates. New native dependencies need their own matching symbols.
 
 For an authorized release, use the existing upload key stored outside the checkout. Set `UPLOAD_KEYSTORE` to its path and `UPLOAD_ALIAS` to its alias. Let jarsigner prompt for passwords. Keep the signed output private.
 
@@ -59,9 +69,12 @@ export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
   -signedjar builds/android/PaperFootball-signed.aab \
   builds/android/PaperFootball-unsigned.aab "$UPLOAD_ALIAS"
 "$JAVA_HOME/bin/jarsigner" -verify -verbose -certs builds/android/PaperFootball-signed.aab
+python3 tools/play_symbols.py builds/android/PaperFootball-signed.aab
 ```
 
 Verify the expected signer and test generated APKs before distribution. Never use the debug key for a release. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
+
+Upload the verified signed AAB in the usual Play Console release flow. [Google Play imports the native symbols automatically](https://developer.android.com/build/include-native-symbols). The [bundle metadata stays out of installed APKs](https://developer.android.com/guide/app-bundle/app-bundle-format). After processing, open the uploaded version code in App bundle explorer and confirm **Downloads → Assets → Native debug symbols**. No separate ZIP upload or Play API credentials are needed.
 
 ## TestFlight preparation
 

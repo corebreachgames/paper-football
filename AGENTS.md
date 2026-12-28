@@ -92,6 +92,15 @@ task unless a genuine design blocker exists.
 - Never claim to have playtested something without
   executing it.
 
+## Google Play releases
+
+Follow `docs/MOBILE_BUILDS.md` for every Play release.
+Build with `tools/mobile.py android-bundle --smoke` using
+the headless launcher. Direct editor exports skip symbol packaging.
+Sign that exact AAB and run `python3 tools/play_symbols.py <signed.aab>`
+before upload. After Play processes the upload, confirm native
+debug symbols under Downloads → Assets for that version code.
+
 ## Game Feel
 
 The primary design goal is satisfying, predictable,
