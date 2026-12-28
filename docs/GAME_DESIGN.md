@@ -41,9 +41,9 @@ Both modes use the same table and flick. The [decision log](DECISIONS.md) distin
 
 **Practice.** Show touchdowns per regular flick and extra points made. The extra point also lets players practice the field-goal mechanic. With no opponent, Offs trigger no field goals. One tap resets the paper after a completed turn.
 
-**Pass-and-play.** Keep the phone upright and the table fixed. Player 1 opens toward the top. Player 2 attacks the bottom. Alternate one regular flick each, without a turn limit. A supported stop short of the active goal passes the exact position and angle to the opponent, including stops over the wrong edge. Show both scores, attack directions and Off counts. The arrow beside the active player moves automatically after the brief result display. Flick again without a confirmation tap, including on bonus kicks.
+**Pass-and-play.** Keep the phone upright and the table fixed. Player 1 opens toward the top. Player 2 attacks the bottom. Alternate one regular flick each, without a turn limit. A supported stop short of the active goal passes the exact position and angle to the opponent, including stops over the wrong edge. Show both scores and Off counts at each end, facing the player across the table. The scoring edge and kick prompt face the active player. The arrow beside the active player moves automatically after the brief result display. Flick again without a confirmation tap, including on bonus kicks.
 
-**First to 21.** Finish the earned kick before checking for a winner, even when a touchdown already brought the score to 21 or more. A field goal can also win. Show the final score and offer a rematch. Confirm mid-match restarts. Restart and rematch clear both scores, Off counts and pending kicks, then swap the opener. Players keep their original scoring edges.
+**First to 42.** Finish the earned kick before checking for a winner, even when a touchdown already brought the score to 42 or more. A field goal can also win. Show the final score and offer a rematch. Confirm mid-match restarts. Restart and rematch clear both scores, Off counts and pending kicks, then swap the opener. Players keep their original scoring edges.
 
 ## Look and feel
 

@@ -20,6 +20,8 @@ const STATUS := preload("res://assets/art/status.svg")
 const BALL_ART := preload("res://assets/art/football.svg")
 
 const DESIGN := Vector2(432, 812)
+# Reserve room below the bottom lip for the second scoreboard and controls.
+const MATCH_DESIGN := Vector2(432, 888)
 const ORIGIN := Vector2(28, 128)
 const PAPER := Color("#fffaed")
 const INK := Color("#1d2c42")
@@ -33,7 +35,8 @@ const CLOSE_GAP := 14.0
 var flick := Flick.new()
 @onready var _page := Node2D.new()
 @onready var feedback := Feedback.new()
-var match_mode := false
+@export var match_mode := false
+var safe_area: Rect2
 var kick_rng := RandomNumberGenerator.new()
 var target: Kick
 var kicking: bool:
@@ -74,7 +77,8 @@ func _layout() -> void:
 	if OS.has_feature("mobile"):
 		area = safe_view_area(area, get_viewport().get_screen_transform(),
 				Rect2(DisplayServer.get_display_safe_area()))
-	transform = fit_to_area(area)
+	safe_area = area
+	transform = fit_to_area(area, MATCH_DESIGN if match_mode else DESIGN)
 	layout_changed.emit(transform)
 	_page.queue_redraw()
 	flick.cancel()
@@ -87,9 +91,9 @@ static func safe_view_area(view: Rect2, screen: Transform2D, safe_pixels: Rect2)
 	return usable if usable.has_area() else view
 
 
-static func fit_to_area(area: Rect2) -> Transform2D:
-	var fit := minf(area.size.x / DESIGN.x, area.size.y / DESIGN.y)
-	return Transform2D(0.0, Vector2.ONE * fit, 0.0, area.get_center() - DESIGN * fit * 0.5)
+static func fit_to_area(area: Rect2, design := DESIGN) -> Transform2D:
+	var fit := minf(area.size.x / design.x, area.size.y / design.y)
+	return Transform2D(0.0, Vector2.ONE * fit, 0.0, area.get_center() - design * fit * 0.5)
 
 
 func table_point(viewport_point: Vector2) -> Vector2:
@@ -193,19 +197,10 @@ func _draw() -> void:
 		draw_string(_bold, Vector2(26, 59), "Paper Football", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, INK)
 	# Leave room for an overhanging tip at either end of the fixed table.
 	var depth := ball.relative_to_goal(ball.center).y
-	var label_y := 705 if ball.attacks_down else 93
-	if kicking and not _kick_decided:
-		draw_rect(Rect2(125, label_y, 182, 34), PAPER)
-		draw_string(_bold, Vector2(0, label_y + 22), "AIM BETWEEN POSTS",
-			HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 14, PEN)
-	elif not kicking and ball.state == Football.State.SHORT and depth <= tuning.football_size.length():
+	if not kicking and ball.state == Football.State.SHORT and depth <= tuning.football_size.length():
 		_draw_short_gap()
-	elif not kicking and depth > tuning.football_size.y:
-		draw_rect(Rect2(144, label_y, 144, 34), PAPER)
-		for x in [149, 274]:
-			draw_line(Vector2(x, label_y + 20), Vector2(x + 6, label_y + 13), CORAL, 1.5, true)
-			draw_line(Vector2(x + 3, label_y + 23), Vector2(x + 9, label_y + 16), CORAL, 1.5, true)
-		draw_string(_bold, Vector2(0, label_y + 22), "SCORING EDGE", HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 14, CORAL)
+	elif (kicking and not _kick_decided) or (not kicking and depth > tuning.football_size.y):
+		_draw_edge_label()
 	if flick.has_contact:
 		_draw_contact()
 	elif ball.state == Football.State.READY and is_processing_input():
@@ -235,6 +230,25 @@ func _draw() -> void:
 	if not status.is_empty():
 		draw_texture_rect(STATUS, Rect2(28, 751, 376, 48), false)
 		draw_string(_bold, Vector2(0, 781), status, HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 18, INK)
+
+
+func _draw_edge_label() -> void:
+	# Rotate only the edge banner around its center for the opposite seat.
+	if ball.attacks_down:
+		draw_set_transform(Vector2(DESIGN.x, 739), PI)
+	else:
+		draw_set_transform(Vector2(0, 93))
+	if kicking:
+		draw_rect(Rect2(125, 0, 182, 34), PAPER)
+		draw_string(_bold, Vector2(0, 22), "AIM BETWEEN POSTS",
+			HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 14, PEN)
+	else:
+		draw_rect(Rect2(144, 0, 144, 34), PAPER)
+		for x in [149, 274]:
+			draw_line(Vector2(x, 20), Vector2(x + 6, 13), CORAL, 1.5, true)
+			draw_line(Vector2(x + 3, 23), Vector2(x + 9, 16), CORAL, 1.5, true)
+		draw_string(_bold, Vector2(0, 22), "SCORING EDGE", HORIZONTAL_ALIGNMENT_CENTER, DESIGN.x, 14, CORAL)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_short_gap() -> void:

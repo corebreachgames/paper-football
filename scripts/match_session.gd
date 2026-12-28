@@ -2,7 +2,7 @@ extends RefCounted
 ## One regular flick per possession. Bonus kicks never advance the turn order.
 
 const Football := preload("res://scripts/football.gd")
-const TARGET_SCORE := 21
+const TARGET_SCORE := 42
 const OFF_LIMIT := 3
 const TOUCHDOWN_POINTS := 6
 

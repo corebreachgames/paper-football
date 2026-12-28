@@ -1,6 +1,7 @@
 extends Node
 
 const Session := preload("res://scripts/match_session.gd")
+const Scoreboard := preload("res://scripts/scoreboard.gd")
 const Table := preload("res://scripts/table.gd")
 const Football := preload("res://scripts/football.gd")
 const Shot := Session.Shot
@@ -20,15 +21,14 @@ var session := Session.new()
 @onready var restart: Button = %Restart
 @onready var status: Label = %Status
 @onready var hold: Timer = $Hold
-@onready var names: Array[Label] = [%Player1, %Player2]
-@onready var points: Array[Label] = [%Score1, %Score2]
-@onready var counts: Array[Label] = [%Count1, %Count2]
+@onready var frame: Control = %Frame
+@onready var top_scores: Scoreboard = %TopScores
+@onready var bottom_scores: Scoreboard = %BottomScores
 
 
 func _ready() -> void:
-	table.match_mode = true
 	table.reset.hide()
-	hud.transform = table.transform
+	_on_layout(table.transform)
 	table.layout_changed.connect(_on_layout)
 	table.launched.connect(_on_launch)
 	table.regular_finished.connect(_on_regular)
@@ -54,6 +54,10 @@ func _draw_pause() -> void:
 
 func _on_layout(fit: Transform2D) -> void:
 	hud.transform = fit
+	# Anchor both ends to the safe area, including extra height on tall phones.
+	var bounds := fit.affine_inverse() * table.safe_area
+	frame.position.y = bounds.position.y
+	frame.size.y = bounds.size.y
 
 
 func _handoff() -> void:
@@ -141,11 +145,9 @@ func _refresh() -> void:
 	if phase != Phase.READY:
 		table.flick.cancel()
 	table.queue_redraw()
-	for i in 2:
-		var active := i == _active_player()
-		names[i].text = ("›  " if active else "") + "PLAYER %d" % (i + 1)
-		points[i].text = str(session.scores[i])
-		counts[i].text = "%s  ·  Offs %d/%d" % ["Down ↓" if i == 1 else "Up ↑", session.offs[i], Session.OFF_LIMIT]
+	var active := _active_player()
+	top_scores.refresh(session, active)
+	bottom_scores.refresh(session, active)
 
 	card.visible = confirming or (complete and not holding)
 	restart.visible = not confirming and not complete and not holding

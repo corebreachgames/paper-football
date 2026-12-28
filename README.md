@@ -4,9 +4,9 @@ Run `godot --path .` for the local match or `godot --path . res://scenes/table.t
 
 Use `tools/mobile.py android-debug` or `tools/mobile.py ios-debug` on macOS. See [mobile builds](docs/MOBILE_BUILDS.md) for setup, device testing, signing and TestFlight preparation.
 
-Player 1 aims up and Player 2 aims down. Keep the table fixed. The arrow switches automatically after each result. After each short shot, the other player flicks from where the football stopped. Play to 21 with unlimited flicks and finish any earned kick before declaring the winner.
+Player 1 aims up and Player 2 aims down. Keep the table fixed. The arrow switches automatically after each result. After each short shot, the other player flicks from where the football stopped. Read the scores from either end. Play to 42 with unlimited flicks and finish any earned kick before declaring the winner.
 
-[Opening](screenshots/kick-targets/opening.png) · [Player 2](screenshots/kick-targets/inherit.png) · [Touchdown](screenshots/kick-targets/bottom.png) · [Extra point](screenshots/kick-targets/extra.png) · [Field goal](screenshots/kick-targets/kick.png) · [Final score](screenshots/kick-targets/final.png)
+[Opening](screenshots/first-to-42/390x844/opening.png) · [Player 2](screenshots/first-to-42/390x844/inherit.png) · [Touchdown](screenshots/first-to-42/390x844/bottom.png) · [Extra point](screenshots/first-to-42/390x844/extra.png) · [Field goal](screenshots/first-to-42/390x844/kick.png) · [Final score](screenshots/first-to-42/390x844/final.png)
 
 ## Asset manifest
 

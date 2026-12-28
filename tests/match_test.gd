@@ -43,7 +43,7 @@ func _play(first: int, sequence: int, field_good: bool) -> bool:
 	var scores := [0, 0]
 	var offs := [0, 0]
 	var had_field_goal := false
-	for turn in 12:
+	for turn in 18:
 		var player := (turn + first) % 2
 		var branch := ((sequence >> (2 * turn)) & 3) if turn < 6 else 3
 		var outcome: Football.State = [State.SHORT, State.OFF, State.TOUCHDOWN, State.TOUCHDOWN][branch]
@@ -82,11 +82,11 @@ func _play(first: int, sequence: int, field_good: bool) -> bool:
 				return false
 		if game.scores != scores or game.offs != offs:
 			return false
-		if scores.max() >= 21:
+		if scores.max() >= 42:
 			break
 		if game.phase != Phase.HANDOFF or game.winner() != -1:
 			return false
-	if scores.max() < 21:
+	if scores.max() < 42:
 		return false
 	var winner := -1 if scores[0] == scores[1] else (0 if scores[0] > scores[1] else 1)
 	if game.phase != Phase.COMPLETE or game.winner() != winner:
@@ -120,17 +120,17 @@ func _long_exchange() -> bool:
 func _winning_kicks() -> bool:
 	for good in [false, true]:
 		var game := Session.new()
-		game.scores[0] = 15
+		game.scores[0] = 36
 		if not game.ready_up() or not game.launch() or not game.resolve_regular(State.TOUCHDOWN):
 			return false
-		if game.scores[0] != 21 or game.winner() != -1 or game.shot != Shot.EXTRA_POINT:
+		if game.scores[0] != 42 or game.winner() != -1 or game.shot != Shot.EXTRA_POINT:
 			return false
 		if not game.ready_up() or not game.launch() or not game.resolve_kick(good):
 			return false
-		if game.winner() != 0 or game.scores[0] != (22 if good else 21):
+		if game.winner() != 0 or game.scores[0] != (43 if good else 42):
 			return false
 		game = Session.new()
-		game.scores[1] = 18
+		game.scores[1] = 39
 		game.offs[0] = 2
 		if not game.ready_up() or not game.launch() or not game.resolve_regular(State.OFF):
 			return false

@@ -23,7 +23,7 @@ Each export prints its output path last. Add `--smoke` to launch just that prese
 
 The proposed Android package and Apple bundle ID are both `com.corebreach.paperfootball`. Confirm ownership before distribution. Change both Android package entries and the iOS bundle identifier together in `export_presets.cfg`. Both platforms use `config/version` in `project.godot` for the public version (initially `0.1.0`). Increase both Android `version/code` entries and iOS `application/version` together for each new distributed build (initially `1`).
 
-Portrait uses GL Compatibility with ETC2/ASTC imports. The 432 × 780 canvas expands to cover the display. Table, HUD and touch mapping share a uniform fit inside the safe rectangle. Check the top score slips, scoring edge, restart button, handoff card and swipe alignment on small and tall phones and a tablet. Background and resume mid-swipe, then verify a fresh touch is required.
+Portrait uses GL Compatibility with ETC2/ASTC imports. The match fits a 432 × 888 layout inside the safe rectangle. The HUD uses any extra height to put the scores and controls near the edges. Check both sets of score slips, scoring edge, restart button, confirmation card and swipe alignment on small and tall phones and a tablet. Background and resume mid-swipe, then verify a fresh touch is required.
 
 ## Android device
 

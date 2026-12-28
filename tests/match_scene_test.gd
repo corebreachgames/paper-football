@@ -27,7 +27,7 @@ func _initialize() -> void:
 	_check(game.session.player == 1 and game.session.last_player == 0, "Fresh scene consumed exactly one turn")
 	game.free()
 	print("Match scene: %d shots, %d failures" % [shots, failures])
-	quit(1 if failures > 0 or shots != 28 else 0)
+	quit(1 if failures > 0 or shots != 37 else 0)
 
 
 func _load_game() -> void:
@@ -39,11 +39,38 @@ func _load_game() -> void:
 	_check(not game.card.visible and game.table.is_processing_input(), "Opening flick needs no tap")
 	_check(game.session.player == 0 and game.session.phase == Phase.READY, "Player one starts")
 	_check(not game.table.reset.visible, "Practice reset hidden")
-	var area := Rect2(Vector2.ZERO, root.get_visible_rect().size)
-	var bounds := game.restart.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, game.restart.size)
-	_check(area.encloses(bounds), "Reachable restart at %s" % root.size)
-	for label in game.names:
-		_check(label.get_theme_color("font_color").get_luminance() < 0.3, "Dark player names on paper")
+	var area := game.table.safe_area
+	_check(area.encloses(_bounds(game.restart)), "Reachable restart at %s" % root.size)
+	_check(game.status.text == "First to 42", "Opening target")
+	var top := game.top_scores
+	var bottom := game.bottom_scores
+	_check(top.rotation == 0 and is_equal_approx(bottom.rotation, PI), "Opposite seats")
+	for board in [top, bottom]:
+		_check(area.encloses(_bounds(board)), "Visible scores at %s" % root.size)
+		for label in board.names:
+			_check(label.get_theme_color("font_color").get_luminance() < 0.3, "Dark player names on paper")
+	_check(top.position.y < 10 and game.frame.size.y - game.restart.get_rect().end.y < 13,
+		"Scoreboard and controls near the safe edges")
+	var field := game.table.transform * Rect2(Table.ORIGIN, Football.TABLE)
+	_check(_bounds(top).end.y + 40 < field.position.y and field.end.y + 40 < _bounds(bottom).position.y,
+		"Clear space for the scoring edge at both ends")
+	_check(_bounds(bottom).end.y < _bounds(game.status).position.y and game.status.position.y == game.restart.position.y,
+		"Rotated scores above controls")
+	_check_scores()
+
+
+func _bounds(control: Control) -> Rect2:
+	return control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)
+
+
+func _check_scores() -> void:
+	var session := game.session
+	for board in [game.top_scores, game.bottom_scores]:
+		for i in 2:
+			_check(board.points[i].text == str(session.scores[i]), "Both seats see points")
+			_check(board.counts[i].text == "Offs %d/3" % session.offs[i], "Only Off counts below names")
+			_check(board.names[i].text.begins_with("›") == (i == session.player and session.phase != Phase.COMPLETE),
+				"Both seats see the active player")
 
 
 func _play() -> bool:
@@ -65,14 +92,16 @@ func _play() -> bool:
 		"Player 2 scores at bottom from inherited spot")
 	await _kick(false)
 	_check(session.player == 0 and session.scores == [0, 6], "Miss passes to Player 1")
-	for n in 3:
+	for n in 6:
 		await _shoot(SCORE, Result.TOUCHDOWN)
 		_check(session.shot == Shot.EXTRA_POINT and session.player == 0, "Scorer keeps the kick")
 		await _kick(true)
-		if n < 2:
+		if n == 2:
+			_check(session.scores == [21, 6] and session.phase == Phase.READY, "Play continues at 21")
+		if n < 5:
 			await _shoot(OFF, Result.OFF)
-	_check(session.phase == Phase.COMPLETE and session.scores == [21, 6] and session.winner() == 0,
-		"Third extra point wins")
+	_check(session.phase == Phase.COMPLETE and session.scores == [42, 6] and session.winner() == 0,
+		"Sixth extra point wins")
 	_check(game.heading.text == "Player 1 wins!" and game.action.text == "Play again", "Shown winner")
 	await _capture("final")
 	_flick(OFF)
@@ -101,6 +130,7 @@ func _play() -> bool:
 	await _click(game.action)
 	_check(session.phase == Phase.READY and not game.card.visible and session.player == 0 and session.offs == [0, 0]
 		and session.scores == [0, 0] and game.table.ball.center == Football.START, "Restart swaps player")
+	_check_scores()
 	return true
 
 
@@ -125,8 +155,7 @@ func _shoot(delta: Vector2, expected: Session.Result, pause := false, offset := 
 	var inherited := session.plays_from_rest()
 	_check(session.phase == Phase.READY and not game.card.visible and game.table.is_processing_input()
 		and ball.state == Football.State.READY, "Automatic handoff")
-	_check(game.names[kicker].text.begins_with("›") and not game.names[1 - kicker].text.begins_with("›"),
-		"Only the active player has the arrow")
+	_check_scores()
 	_check(ball.attacks_down == down, "Correct target edge")
 	if not inherited:
 		_check(start == (Vector2(188, 104) if down else Football.START)
@@ -187,7 +216,7 @@ func _shoot(delta: Vector2, expected: Session.Result, pause := false, offset := 
 	shots += 1
 	_check(session.last_result == expected and session.last_player == kicker,
 		"Shot %d expected %s got %s" % [shots, Result.keys()[expected], Result.keys()[session.last_result]])
-	_check(game.points[kicker].text == str(session.scores[kicker]), "HUD reflects score")
+	_check_scores()
 
 
 func _flick(delta: Vector2) -> void:

@@ -6,17 +6,17 @@ Reduced post spacing from 136 to 88 units. With seed 2103 the crossing test samp
 
 The 28-shot headless and rendered replays aimed at the actual target, checked a deliberate miss and verified that the posts stayed fixed through restart cancellation, canceled touches, layout refresh and flight. Compare [Player 1’s extra point](../screenshots/kick-targets/extra.png) with [Player 2’s field goal](../screenshots/kick-targets/kick.png).
 
-## First to 21 · fixed-table matches
+## First to 42 · fixed-table matches
 
-Run `godot --path .`. Keep the phone upright. Flick up as Player 1 or down as Player 2. Follow the arrow beside the active player. No confirmation tap is needed. After a short, flick the paper from the exact spot and angle left by the other player. A touchdown or Off ends that exchange. Flick between the posts for an earned kick. **Restart** asks for confirmation and **Cancel** preserves the shot. **Play again** changes the opener.
+Run `godot --path .`. Sit at opposite ends of the phone. Flick up as Player 1 or down as Player 2. Read the scores and Off counts across the table from your seat. The arrow marks the active player. The scoring edge and kick prompt turn to face Player 2 on their turn. No confirmation tap is needed. After a short, flick the paper from the exact spot and angle left by the other player. A touchdown or Off ends that exchange. Flick between the posts for an earned kick. **Restart** asks for confirmation and **Cancel** preserves the shot. **Play again** changes the opener.
 
-Godot 4.7.2 passed 87 checks, 96 movement traces, 8,254 simulated matches and all four simulated rendering rates. The rules suite extends six-flick openings to a win and separately tests 1,000 handoffs, a winning field goal and both outcomes of the kick after reaching 21.
+Godot 4.7.2 passed 87 checks, 96 movement traces, 8,254 simulated matches and all four simulated rendering rates. The rules suite extends six-flick openings to a win and separately tests 1,000 handoffs, a winning field goal and both outcomes of the kick after reaching 42.
 
-The 28-shot headless and rendered replays used synthetic touch and mouse input. They verified automatic handoffs without confirmation taps, ignored releases from the result hold, the active arrow, inherited rotation, opposite targets, a downward touchdown, a 21–6 finish, a downward field goal, retained possession after that kick and restart. The captures below use a 390 × 844 desktop window.
+The 37-shot replay used synthetic touch and mouse input. It checked both scoreboards through handoffs, a downward touchdown, play past 21, a 42–6 finish, a downward field goal and restart. The replay also checked inherited rotation, ignored releases during the result hold and retained possession after the field goal. The full replay passed headlessly and in a 390 × 844 embedded viewport (linked below). After a 60-second timeout at 360 × 640, the [small phone](../screenshots/first-to-42/360x640/inherit.png) and [tablet](../screenshots/first-to-42/768x1024/inherit.png) runs passed with rendering limited to the six captured frames per size.
 
-[Opening](../screenshots/kick-targets/opening.png) · [Handoff](../screenshots/kick-targets/inherit.png) · [Bottom touchdown](../screenshots/kick-targets/bottom.png) · [Field goal](../screenshots/kick-targets/kick.png) · [Final](../screenshots/kick-targets/final.png)
+[Opening](../screenshots/first-to-42/390x844/opening.png) · [Handoff](../screenshots/first-to-42/390x844/inherit.png) · [Bottom touchdown](../screenshots/first-to-42/390x844/bottom.png) · [Field goal](../screenshots/first-to-42/390x844/kick.png) · [Final](../screenshots/first-to-42/390x844/final.png)
 
-Still to test on phones with two people — reaching balls near either edge, downward flick comfort, direction clarity and match duration. Earlier entries below describe the previous rules and builds.
+Still to test on phones with two people — reading both scoreboards at arm’s length, reaching balls near either edge, downward flick comfort and match duration. Earlier entries below describe the previous rules and builds.
 
 ## Mobile development builds · 0.1.0 (1)
 

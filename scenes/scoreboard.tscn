@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/scoreboard.gd" id="1_w5fga"]
+[ext_resource type="Texture2D" path="res://assets/art/score_slip.svg" id="2_g67ru"]
+
+[sub_resource type="StyleBoxTexture" id="ScorePaper"]
+texture = ExtResource("2_g67ru")
+
+[sub_resource type="FontVariation" id="FontVariation_wji1o"]
+variation_embolden = 0.8
+
+[node name="Scoreboard" type="Control" unique_id=1136772362]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 376.0
+offset_bottom = 72.0
+mouse_filter = 2
+script = ExtResource("1_w5fga")
+
+[node name="Board1" type="Panel" parent="." unique_id=1366783744]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 182.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ScorePaper")
+
+[node name="Player1" type="Label" parent="Board1" unique_id=488284220]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 128.0
+offset_bottom = 34.0
+theme_override_fonts/font = SubResource("FontVariation_wji1o")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
+vertical_alignment = 1
+
+[node name="Score1" type="Label" parent="Board1" unique_id=786776223]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 122.0
+offset_top = 6.0
+offset_right = 176.0
+offset_bottom = 40.0
+theme_override_fonts/font = SubResource("FontVariation_wji1o")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.114, 0.251, 0.549, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Count1" type="Label" parent="Board1" unique_id=2049348581]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 39.0
+offset_right = 182.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Board2" type="Panel" parent="." unique_id=231805703]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 194.0
+offset_right = 376.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ScorePaper")
+
+[node name="Player2" type="Label" parent="Board2" unique_id=390892413]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 128.0
+offset_bottom = 34.0
+theme_override_fonts/font = SubResource("FontVariation_wji1o")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
+vertical_alignment = 1
+
+[node name="Score2" type="Label" parent="Board2" unique_id=1088338526]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 122.0
+offset_top = 6.0
+offset_right = 176.0
+offset_bottom = 40.0
+theme_override_fonts/font = SubResource("FontVariation_wji1o")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.114, 0.251, 0.549, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Count2" type="Label" parent="Board2" unique_id=415747056]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 39.0
+offset_right = 182.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.114, 0.173, 0.259, 1)
+horizontal_alignment = 1
+vertical_alignment = 1

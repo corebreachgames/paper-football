@@ -12,7 +12,7 @@
 | Session | Track possession, both scores, each player’s Off count and any pending kick. Apply each outcome once. |
 | View | Draw the table and paper from simulation coordinates. Show the session state, animate an outcome and relay UI actions. |
 
-The current prototype runs [Football](../scripts/football.gd) at 120 physics ticks per second. It takes a table-space contact point, a launch vector and elapsed time. It has no dependency on pointer events or rendering. The [match scene](../scenes/match.tscn) embeds the practice table and adds the scoreboard and match controls. Both players share a fixed 432 × 812 portrait canvas. The extra space below the table keeps the bottom overhang clear of the controls.
+The current prototype runs [Football](../scripts/football.gd) at 120 physics ticks per second. It takes a table-space contact point, a launch vector and elapsed time. It has no dependency on pointer events or rendering. The [match scene](../scenes/match.tscn) embeds the practice table and adds the scoreboard and match controls. Practice uses a 432 × 812 layout. Matches use 432 × 888 to fit a second copy of the [scoreboard](../scenes/scoreboard.tscn) above the controls, rotated 180° for Player 2. Both boards read the same session. They anchor to opposite ends of the safe area while the table stays fixed.
 
 ## Tuning
 
@@ -49,7 +49,7 @@ Track the next regular turn separately from the kicker. Accept a launch only whe
 1. On a touchdown, award six and clear both Off counts immediately. Queue an extra point for the scorer.
 2. On an Off, increment only the shooter’s count. At three, queue a field goal for the opponent. A short shot changes neither count. Re-arm the stationary football in place with the new target. Only a fresh exchange or kick uses the shooter’s starting pose.
 3. On a valid field-goal launch, clear both counts, even if the kick later misses. A canceled swipe leaves the kick pending. Award one for a successful extra point or three for a successful field goal.
-4. Neither kick consumes a regular turn or creates an Off. After the kick, end the match if the kicker has at least 21 points. Otherwise resume regular play. Restart discards pending shots and resets all counters.
+4. Neither kick consumes a regular turn or creates an Off. After the kick, end the match if the kicker has at least 42 points. Otherwise resume regular play. Restart discards pending shots and resets all counters.
 
 ## Shot resolution
 

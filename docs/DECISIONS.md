@@ -10,7 +10,7 @@
 - **Field goals.** Each player has a separate Off count. A player’s third Off gives the opponent one three-point field goal, mechanically identical to an extra point. A touchdown by either player or a field-goal attempt, made or missed, clears both counts.
 - **Possession.** Keep a fixed table. Player 1 attacks up and Player 2 attacks down. Alternate unlimited flicks, carrying the resting position and angle between players until a touchdown or Off.
 - **Kick difficulty.** Randomize horizontal placement once per attempt. Both kick types share the same narrower opening and use the football’s center for scoring.
-- **Match end.** First to at least 21 wins after all earned kicks. A bonus kick never consumes a regular flick. After a touchdown or Off, the opponent starts from their own mark.
+- **Match end.** First to at least 42 wins after all earned kicks. A bonus kick never consumes a regular flick. After a touchdown or Off, the opponent starts from their own mark.
 
 ## Proposed defaults and open questions
 
