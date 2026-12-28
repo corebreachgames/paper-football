@@ -2,8 +2,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+engine=godot
+if [ "$(uname -s)" = Darwin ] && [ -x "$HOME/.local/bin/godot-test" ]; then
+    engine="$HOME/.local/bin/godot-test"
+fi
+
 check() {
-    if ! output=$(timeout 60 godot --headless --path . "$@" 2>&1); then
+    if ! output=$(timeout 60 "$engine" --headless --path . "$@" 2>&1); then
         printf '%s\n' "$output" >&2
         exit 1
     fi
@@ -23,6 +28,8 @@ check --script res://tests/match_test.gd
 printf '%s\n' "$output" | grep -E '^Match rules: [1-9][0-9]* complete games, 0 failures$'
 check --fixed-fps 60 --script res://tests/match_scene_test.gd
 printf '%s\n' "$output" | grep -E '^Match scene: [1-9][0-9]* shots, 0 failures$'
+check --fixed-fps 60 --script res://tests/bot_test.gd
+printf '%s\n' "$output" | grep -E '^Bot match: 0 failures$'
 for fps in 30 60 120 144; do
     check --fixed-fps "$fps" --script res://tests/frame_rate_test.gd -- "$fps"
     printf '%s\n' "$output"

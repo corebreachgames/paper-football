@@ -1,6 +1,6 @@
 # Paper Football · Solo roadmap
 
-**Current stage — playable alpha.** The [current game](PLAYTEST.md) supports first-to-42 matches on a fixed table and a separate single-flick table. Practice counters, solo kicks, physical phone testing and human feedback are still pending. The [decision log](DECISIONS.md) lists the questions each milestone should resolve.
+**Current stage — playable alpha.** The [current game](PLAYTEST.md) supports pass-and-play and bot matches with configurable scores and friction, plus a separate single-flick table. Practice counters, practice kicks, physical phone testing and human feedback are still pending. The [decision log](DECISIONS.md) lists the questions each milestone should resolve.
 
 ## 1. Prove the flick
 
@@ -28,6 +28,6 @@ Verify unlimited alternating flicks, inherited ball position and angle, opposite
 
 Apply the notebook art and feedback to the single table. Check small and tall screens, safe areas, backgrounding and resume. Choose the source license and document how to build from a clean checkout.
 
-**Release when** both modes pass on physical Android and iOS devices, signed builds are tested and the public source builds from the instructions. Include asset credits and redistribution terms. Keep signing keys and credentials private. Distribute the game free of charge.
+**Release when** all modes pass on physical Android and iOS devices, signed builds are tested and the public source builds from the instructions. Include asset credits and redistribution terms. Keep signing keys and credentials private. Distribute the game free of charge.
 
-For every playable milestone, launch the build, run relevant automated checks, capture visual changes and record actual observations in `docs/PLAYTEST.md` starting with the first session. Defer computer opponents, unlockable tables and different materials until the core game earns repeat play.
+For every playable milestone, launch the build, run relevant automated checks, capture visual changes and record actual observations in `docs/PLAYTEST.md` starting with the first session. Defer unlockable tables and different materials until the core game earns repeat play.

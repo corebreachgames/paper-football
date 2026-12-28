@@ -9,6 +9,16 @@
 [ext_resource type="Texture2D" path="res://assets/art/status.svg" id="6_status"]
 [ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="7_restart"]
 
+[ext_resource type="Script" path="res://scripts/settings.gd" id="8_settings"]
+[ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="9_gear"]
+
+[sub_resource type="StyleBoxFlat" id="GearPaper"]
+bg_color = Color(1, 0.976, 0.906, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
 [sub_resource type="StyleBoxTexture" id="StatusPaper"]
 texture = ExtResource("6_status")
 
@@ -144,7 +154,7 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 28.0
 offset_top = -54.0
-offset_right = 284.0
+offset_right = 228.0
 offset_bottom = -6.0
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.114, 0.251, 0.549, 1)
@@ -159,9 +169,9 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 292.0
+offset_left = 236.0
 offset_top = -54.0
-offset_right = 404.0
+offset_right = 348.0
 offset_bottom = -6.0
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -169,6 +179,26 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_6ti6c")
 text = "Restart"
 icon = ExtResource("7_restart")
 theme_override_constants/icon_max_width = 24
+
+[node name="Gear" type="Button" parent="HUD/Frame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 356.0
+offset_top = -54.0
+offset_right = 404.0
+offset_bottom = -6.0
+mouse_default_cursor_shape = 2
+tooltip_text = "Match settings"
+accessibility_name = "Match settings"
+theme_override_styles/normal = SubResource("GearPaper")
+theme_override_styles/hover = SubResource("GearPaper")
+theme_override_styles/pressed = SubResource("GearPaper")
+theme_override_constants/icon_max_width = 28
+icon = ExtResource("9_gear")
+icon_alignment = 1
 
 [node name="Card" type="PanelContainer" parent="HUD/Frame" unique_id=1771332463]
 unique_name_in_owner = true
@@ -242,3 +272,14 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 18
 theme_override_fonts/font = SubResource("FontVariation_wji1o")
 text = "Action"
+
+[node name="Settings" type="CenterContainer" parent="HUD/Frame"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("8_settings")

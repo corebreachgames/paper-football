@@ -2,7 +2,7 @@ extends RefCounted
 ## One regular flick per possession. Bonus kicks never advance the turn order.
 
 const Football := preload("res://scripts/football.gd")
-const TARGET_SCORE := 42
+const DEFAULT_TARGET := 42
 const OFF_LIMIT := 3
 const TOUCHDOWN_POINTS := 6
 
@@ -10,6 +10,7 @@ enum Phase { HANDOFF, READY, IN_FLIGHT, CONFIRM_RESTART, COMPLETE }
 enum Shot { REGULAR, EXTRA_POINT, FIELD_GOAL }
 enum Result { NONE, SHORT, OFF, TOUCHDOWN, GOOD, MISS }
 
+var target_score := DEFAULT_TARGET
 var phase := Phase.HANDOFF
 var shot := Shot.REGULAR
 var starter := 0
@@ -98,7 +99,7 @@ func _record(result: Result, points: int) -> void:
 func _next_turn() -> void:
 	shot = Shot.REGULAR
 	# Only a resolved kick can finish a scoring play, even when six was enough.
-	if scores[player] >= TARGET_SCORE:
+	if scores[player] >= target_score:
 		phase = Phase.COMPLETE
 	else:
 		player = _next_regular

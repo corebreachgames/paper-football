@@ -1,5 +1,8 @@
 extends Node
 
+const Bot := preload("res://scripts/bot.gd")
+const Settings := preload("res://scripts/settings.gd")
+const FRICTION := [0.75, 1.0, 1.25]
 const Session := preload("res://scripts/match_session.gd")
 const Scoreboard := preload("res://scripts/scoreboard.gd")
 const Table := preload("res://scripts/table.gd")
@@ -10,7 +13,14 @@ const Result := Session.Result
 const PAUSE_ICON := preload("res://assets/icons/pause.svg")
 
 var session := Session.new()
+var bot := Bot.new()
+var vs_bot := false
+var friction := 1
+var bot_delay := Timer.new()
+@onready var gear: Button = %Gear
+@onready var settings: Settings = %Settings
 @onready var table: Table = $Table
+@onready var base_friction := table.tuning.linear_deceleration
 @onready var hud: CanvasLayer = $HUD
 @onready var card: PanelContainer = %Card
 @onready var caption: Label = %Caption
@@ -37,6 +47,13 @@ func _ready() -> void:
 	restart.pressed.connect(_on_restart)
 	cancel.pressed.connect(_on_cancel)
 	hold.timeout.connect(_handoff)
+	bot_delay.one_shot = true
+	bot_delay.wait_time = 0.75
+	bot_delay.timeout.connect(_play_bot)
+	add_child(bot_delay)
+	gear.pressed.connect(_open_settings)
+	settings.canceled.connect(_close_settings)
+	settings.applied.connect(_apply_settings)
 	status.draw.connect(_draw_pause)
 	_handoff()
 
@@ -49,7 +66,7 @@ func _active_player() -> int:
 
 func _draw_pause() -> void:
 	if session.phase == Phase.CONFIRM_RESTART:
-		status.draw_texture_rect(PAUSE_ICON, Rect2(24, 12, 24, 24), false)
+		status.draw_texture_rect(PAUSE_ICON, Rect2(9, 12, 24, 24), false)
 
 
 func _on_layout(fit: Transform2D) -> void:
@@ -66,8 +83,50 @@ func _handoff() -> void:
 	_refresh()
 
 
+func _bot_turn() -> bool:
+	return vs_bot and session.player == 1
+
+
+func _play_bot() -> void:
+	if _bot_turn() and session.phase == Phase.READY and not settings.visible:
+		table.launch_center(bot.impulse(table.ball, table.target))
+
+
+func _open_settings() -> void:
+	settings.open(vs_bot, bot.difficulty, friction, session.target_score)
+	_refresh()
+
+
+func _close_settings() -> void:
+	settings.hide()
+	_refresh()
+	gear.grab_focus()
+
+
+func _apply_settings() -> void:
+	bot.difficulty = settings.level
+	if friction != settings.friction_index:
+		friction = settings.friction_index
+		# A shot in flight keeps its original resource until the next handoff.
+		table.tuning = table.tuning.duplicate()
+		table.tuning.linear_deceleration = base_friction * FRICTION[friction]
+		if session.phase == Phase.READY:
+			table.ball.tuning = table.tuning
+	if settings.new_match:
+		bot_delay.stop()
+		vs_bot = settings.vs_bot
+		session = Session.new()
+		session.target_score = settings.target_score
+		table.set_single_seat(vs_bot)
+		settings.hide()
+		_handoff()
+	else:
+		_close_settings()
+
+
 func _on_action() -> void:
 	if session.restart():
+		bot_delay.stop()
 		hold.stop()
 		_handoff()
 
@@ -110,8 +169,10 @@ func _show_result() -> void:
 
 func _shot_text() -> String:
 	if session.shot == Shot.REGULAR:
-		return "First to %d" % Session.TARGET_SCORE
+		return "Bot’s turn" if _bot_turn() else "First to %d" % session.target_score
 	var label := "Extra point" if session.shot == Shot.EXTRA_POINT else "Field goal"
+	if _bot_turn():
+		return "Bot · " + label
 	return "%s  ·  +%d" % [label, session.kick_points()]
 
 
@@ -132,6 +193,8 @@ func _result_text() -> String:
 			label = "Kick missed"
 	if session.last_points > 0:
 		label += "  +%d" % session.last_points
+	if vs_bot:
+		return ("You" if session.last_player == 0 else "Bot") + " · " + label
 	return "P%d  ·  %s" % [session.last_player + 1, label]
 
 
@@ -140,17 +203,25 @@ func _refresh() -> void:
 	var confirming := phase == Phase.CONFIRM_RESTART
 	var complete := phase == Phase.COMPLETE
 	var holding := not hold.is_stopped()
-	table.set_process_input(phase == Phase.READY)
-	table.set_physics_process(not confirming)
-	if phase != Phase.READY:
+	var paused := confirming or settings.visible
+	var ready := phase == Phase.READY and not paused
+	bot_delay.paused = paused
+	if ready and _bot_turn() and bot_delay.is_stopped():
+		bot_delay.start()
+	table.set_process_input(ready and not _bot_turn())
+	table.set_physics_process(not paused)
+	if not table.is_processing_input():
 		table.flick.cancel()
 	table.queue_redraw()
 	var active := _active_player()
-	top_scores.refresh(session, active)
-	bottom_scores.refresh(session, active)
+	top_scores.refresh(session, active, vs_bot)
+	bottom_scores.visible = not vs_bot
+	if not vs_bot:
+		bottom_scores.refresh(session, active, false)
 
-	card.visible = confirming or (complete and not holding)
-	restart.visible = not confirming and not complete and not holding
+	card.visible = confirming or (complete and not holding and not settings.visible)
+	gear.visible = not paused and not holding
+	restart.visible = gear.visible and not complete
 	cancel.visible = confirming
 	status.text = _shot_text()
 	if holding:
@@ -159,6 +230,8 @@ func _refresh() -> void:
 		status.text = "Match paused"
 	elif complete:
 		status.text = "Player %d starts next" % (2 - session.starter)
+		if vs_bot:
+			status.text = "Bot starts next" if session.starter == 0 else "You start next"
 	if not card.visible:
 		return
 	caption.text = _result_text()
@@ -171,6 +244,8 @@ func _refresh() -> void:
 	elif complete:
 		var winner := session.winner()
 		heading.text = "Player %d wins!" % (winner + 1)
+		if vs_bot:
+			heading.text = "You win!" if winner == 0 else "Bot wins!"
 		detail.text = "Final score    %d  –  %d" % [session.scores[0], session.scores[1]]
 		action.text = "Play again"
 		action.grab_focus()

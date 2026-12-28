@@ -1,5 +1,13 @@
 # Paper Football · Playtest notes
 
+## Bot matches and settings
+
+Tap the gear, choose **Vs Bot** and select **New match**. Flick up and watch the red boundary move to the bottom for the bot. Try **Low** and **High** friction with similar swipes. Switch back with **2 Players**. Changing mode or target starts a fresh match after confirmation. Restart and rematch keep your settings until you close the game.
+
+Godot 4.7.2 passed the [bot replay](../tests/bot_test.gd) with synthetic input. It covered a 6-point target, the bot’s 7–0 finish after its extra point, a third-Off field goal, pausing, restart, changing friction during flight and returning to two seats. Across 600 seeded regular shots and 600 kicks per level, Easy made 155 touchdowns and 264 kicks, Medium made 272 and 414, and Hard made 434 and 549. The sample mixes starting marks and sideline handoffs across all three friction settings.
+
+Embedded screenshots covered 360 × 640, 390 × 844 and 768 × 1024. An initial preview crashed during Godot shutdown after saving its images. The fixed-size replays rendered only the capture frames and exited cleanly. Physical phone input, native window behavior and human difficulty tuning remain untested.
+
 ## Randomized kicks
 
 Reduced post spacing from 136 to 88 units. With seed 2103 the crossing test sampled 1,000 placements and found 239 distinct positions. A center crossing at x = 188 scored 386 times. This measures the opening for a straight shot. Human accuracy still needs phone testing.

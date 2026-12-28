@@ -2,7 +2,7 @@
 
 ## Confirmed decisions
 
-- **Product.** Core Breach, LLC will release *Paper Football* free of charge and open source. Launch with practice, local two-player pass-and-play, scorekeeping and restart.
+- **Product.** Core Breach, LLC will release *Paper Football* free of charge and open source. Launch with practice, local two-player pass-and-play, a single-player bot match, scorekeeping and restart.
 - **Platform.** Godot 4.x, GDScript, 2D, portrait Android and iOS. Desktop supports development and testing.
 - **Identity.** A folded notebook-paper triangle, blue ink, pencil sketches and a school lunchroom table.
 - **Rotation.** Flicks to either side of the center of mass spin the football in opposite directions. The final orientation affects overhang.
@@ -10,7 +10,7 @@
 - **Field goals.** Each player has a separate Off count. A player’s third Off gives the opponent one three-point field goal, mechanically identical to an extra point. A touchdown by either player or a field-goal attempt, made or missed, clears both counts.
 - **Possession.** Keep a fixed table. Player 1 attacks up and Player 2 attacks down. Alternate unlimited flicks, carrying the resting position and angle between players until a touchdown or Off.
 - **Kick difficulty.** Randomize horizontal placement once per attempt. Both kick types share the same narrower opening and use the football’s center for scoring.
-- **Match end.** First to at least 42 wins after all earned kicks. A bonus kick never consumes a regular flick. After a touchdown or Off, the opponent starts from their own mark.
+- **Match end.** First to reach or exceed the chosen target (default 42) wins after all earned kicks. A bonus kick never consumes a regular flick. After a touchdown or Off, the opponent starts from their own mark.
 
 ## Proposed defaults and open questions
 
@@ -24,4 +24,4 @@ These are reversible starting points for the [game design](GAME_DESIGN.md) and [
 | 3 | Can players identify their target and next shot without help? | Observe fixed-table handoffs, especially after a third Off. |
 | 4 | Which open-source license should we use? | Decide before publishing. Specify how others may reuse the code, artwork and audio, and record third-party terms separately. |
 
-Keep computer opponents, table unlocks and material variants out of the first release. Reconsider them only after observing what brings players back. No accounts, networking, ads or in-app purchases are planned.
+Keep table unlocks and material variants out of the first release. Reconsider them only after observing what brings players back. No accounts, networking, ads or in-app purchases are planned.

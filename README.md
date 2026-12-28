@@ -4,7 +4,9 @@ Run `godot --path .` for the local match or `godot --path . res://scenes/table.t
 
 Use `tools/mobile.py android-debug` or `tools/mobile.py ios-debug` on macOS. See [mobile builds](docs/MOBILE_BUILDS.md) for setup, device testing, signing and TestFlight preparation.
 
-Player 1 aims up and Player 2 aims down. Keep the table fixed. The arrow switches automatically after each result. After each short shot, the other player flicks from where the football stopped. Read the scores from either end. Play to 42 with unlimited flicks and finish any earned kick before declaring the winner.
+To play solo, tap the gear, choose **Vs Bot**, then **New match**. You flick upward and the bot handles every downward shot. Choose Easy, Medium or Hard, change table friction, or set a target of 1–99 points. The game opens in **2 Players** with Medium difficulty, Normal friction and a 42-point target. Settings last until you close the game.
+
+In **2 Players**, Player 1 aims up and Player 2 aims down. Keep the table fixed. The arrow switches automatically after each result. After each short shot, the other player flicks from where the football stopped. Read the scores from either end. Play to the selected target with unlimited flicks and finish any earned kick before declaring the winner.
 
 [Opening](screenshots/first-to-42/390x844/opening.png) · [Player 2](screenshots/first-to-42/390x844/inherit.png) · [Touchdown](screenshots/first-to-42/390x844/bottom.png) · [Extra point](screenshots/first-to-42/390x844/extra.png) · [Field goal](screenshots/first-to-42/390x844/kick.png) · [Final score](screenshots/first-to-42/390x844/final.png)
 
@@ -24,11 +26,11 @@ The first art pass uses blue ballpoint ink, ruled stationery and a warm school d
 | Goalposts | Shared target for extra points and field goals | 160 × 92 | [posts.svg](assets/art/posts.svg) | $0 |
 | Restart | Ink return arrow for restart and practice reset | 24 × 24 | [restart.svg](assets/icons/restart.svg) | $0 |
 | Pause | Pause bars for the existing restart confirmation | 24 × 24 | [pause.svg](assets/icons/pause.svg) | $0 |
-| Settings | Gear reserved for a future settings control | 24 × 24 | [settings.svg](assets/icons/settings.svg) | $0 |
+| Settings | Gear for match settings | 24 × 24 | [settings.svg](assets/icons/settings.svg) | $0 |
 | Desk | Maple laminate behind the paper | 540 × 1080, cover viewport | [desk.svg](assets/art/desk.svg) | $0 |
 | Flick cue | Upward pen strokes above the launch mark | 40 × 34 | [flick.svg](assets/art/flick.svg) | $0 |
 | Handoff | Index card for restart confirmation and results | 320 × 211 | [card.svg](assets/art/card.svg) | $0 |
-| Status | Paper strip behind the live shot label | 256 × 48 in match, 376 × 48 in practice | [status.svg](assets/art/status.svg) | $0 |
+| Status | Paper strip behind the live shot label | 200 × 48 in match, 376 × 48 in practice | [status.svg](assets/art/status.svg) | $0 |
 
 The in-game SVGs are original project work. The project owner supplied the app icon as `Speeding Paper Football.png`. Its license is unspecified. The project license is pending selection.
 

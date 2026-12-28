@@ -12,7 +12,7 @@ Give a solo player a reason to try one more flick and two friends a quick match 
 
 ## Mechanics
 
-Both modes use the same table and flick. The [decision log](DECISIONS.md) distinguishes confirmed rules from prototype choices.
+All modes use the same table and flick. The [decision log](DECISIONS.md) distinguishes confirmed rules from prototype choices.
 
 1. **Line up.** On a fresh play, start near your own edge. On a handoff after a short shot, leave the paper where it stopped. The red boundary shows the current target.
 2. **Flick.** Swipe from the football in any direction, or start just behind it and swipe through it. Direction sets aim and release speed sets power. Flick through the center of mass for a straight slide without spin. Flick to either side to rotate the paper in opposite directions. A tap cancels.
@@ -43,7 +43,11 @@ Both modes use the same table and flick. The [decision log](DECISIONS.md) distin
 
 **Pass-and-play.** Keep the phone upright and the table fixed. Player 1 opens toward the top. Player 2 attacks the bottom. Alternate one regular flick each, without a turn limit. A supported stop short of the active goal passes the exact position and angle to the opponent, including stops over the wrong edge. Show both scores and Off counts at each end, facing the player across the table. The scoring edge and kick prompt face the active player. The arrow beside the active player moves automatically after the brief result display. Flick again without a confirmation tap, including on bonus kicks.
 
-**First to 42.** Finish the earned kick before checking for a winner, even when a touchdown already brought the score to 42 or more. A field goal can also win. Show the final score and offer a rematch. Confirm mid-match restarts. Restart and rematch clear both scores, Off counts and pending kicks, then swap the opener. Players keep their original scoring edges.
+**Vs Bot.** The human opens upward. The bot takes the opposite seat, including all earned kicks. Show a single upright scoreboard with You and Bot. Omit the inverted edge and kick instructions. Easy, Medium and Hard change the precision of the bot’s aim and power. Both players use the same friction and scoring rules.
+
+**Settings.** Tap the gear to pause. Choose Low, Normal or High table friction and a target of 1–99 points. Changing the mode or target offers a new match with cleared scores. Difficulty and friction alone take effect on the next launch. Cancel resumes unchanged.
+
+**Winning score.** The default target is 42. Finish the earned kick before checking for a winner, even when a touchdown already reached the target. A field goal can also win. Show the final score and offer a rematch. Confirm mid-match restarts. Restart and rematch clear both scores, Off counts and pending kicks, then swap the opener. Players keep their original scoring edges.
 
 ## Look and feel
 

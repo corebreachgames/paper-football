@@ -36,6 +36,7 @@ var flick := Flick.new()
 @onready var _page := Node2D.new()
 @onready var feedback := Feedback.new()
 @export var match_mode := false
+var single_seat := false
 var safe_area: Rect2
 var kick_rng := RandomNumberGenerator.new()
 var target: Kick
@@ -78,7 +79,7 @@ func _layout() -> void:
 		area = safe_view_area(area, get_viewport().get_screen_transform(),
 				Rect2(DisplayServer.get_display_safe_area()))
 	safe_area = area
-	transform = fit_to_area(area, MATCH_DESIGN if match_mode else DESIGN)
+	transform = fit_to_area(area, MATCH_DESIGN if match_mode and not single_seat else DESIGN)
 	layout_changed.emit(transform)
 	_page.queue_redraw()
 	flick.cancel()
@@ -102,11 +103,17 @@ func table_point(viewport_point: Vector2) -> Vector2:
 	return to_local(viewport_point) - ORIGIN
 
 
+func set_single_seat(enabled: bool) -> void:
+	single_seat = enabled
+	_layout()
+
+
 func prepare_shot(is_kick: bool, down: bool, from_rest: bool) -> void:
 	target = Kick.new(kick_rng, tuning.post_spacing) if is_kick else null
 	_kick_decided = false
 	if from_rest:
 		flick.cancel()
+		ball.tuning = tuning
 		ball.play_from_rest(down)
 		_page.queue_redraw()
 		queue_redraw()
@@ -163,10 +170,22 @@ func _press(id: int, point: Vector2, pressed: bool, canceled: bool, time: float)
 		flick.begin(id, local, time, ball)
 	else:
 		flick.finish(id, local, time, ball)
-		if ball.state == Football.State.SLIDING:
-			if kicking:
-				_page.queue_redraw()
-			launched.emit()
+		_notify_launch()
+
+
+func launch_center(impulse: Vector2) -> void:
+	if ball.state != Football.State.READY:
+		return
+	ball.launch(ball.center, impulse)
+	_notify_launch()
+
+
+func _notify_launch() -> void:
+	if ball.state == Football.State.SLIDING:
+		if kicking:
+			_page.queue_redraw()
+		launched.emit()
+		queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -235,6 +254,8 @@ func _draw() -> void:
 func _draw_edge_label() -> void:
 	# Rotate only the edge banner around its center for the opposite seat.
 	if ball.attacks_down:
+		if single_seat:
+			return
 		draw_set_transform(Vector2(DESIGN.x, 739), PI)
 	else:
 		draw_set_transform(Vector2(0, 93))
