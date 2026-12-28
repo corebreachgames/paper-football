@@ -12,6 +12,7 @@ const SCORE := Vector2(0, -27)
 const OFF := Vector2(0, -40)
 
 var game: Game
+var profile := "user://match_test_%d.json" % OS.get_process_id()
 var failures := 0
 var shots := 0
 var capture_dir := OS.get_environment("PAPER_FOOTBALL_CAPTURE")
@@ -30,12 +31,25 @@ func _initialize() -> void:
 	quit(1 if failures > 0 or shots != 37 else 0)
 
 
-func _load_game() -> void:
+func _finalize() -> void:
+	if profile.is_empty():
+		return
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(profile + suffix):
+			DirAccess.remove_absolute(profile + suffix)
+
+
+func _start_game() -> void:
 	game = (load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene).instantiate()
+	game.preferences.path = profile
 	root.add_child(game)
 	game.table.kick_rng.seed = 2103
 	await process_frame
 	await process_frame
+
+
+func _load_game() -> void:
+	await _start_game()
 	_check(not game.card.visible and game.table.is_processing_input(), "Opening flick needs no tap")
 	_check(game.session.player == 0 and game.session.phase == Phase.READY, "Player one starts")
 	_check(not game.table.reset.visible, "Practice reset hidden")

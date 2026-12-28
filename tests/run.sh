@@ -30,6 +30,10 @@ check --fixed-fps 60 --script res://tests/match_scene_test.gd
 printf '%s\n' "$output" | grep -E '^Match scene: [1-9][0-9]* shots, 0 failures$'
 check --fixed-fps 60 --script res://tests/bot_test.gd
 printf '%s\n' "$output" | grep -E '^Bot match: 0 failures$'
+for step in save reopen; do
+    check --fixed-fps 60 --script res://tests/settings_test.gd -- "$step" "$$"
+    printf '%s\n' "$output" | grep -E "^Settings $step: 0 failures$"
+done
 for fps in 30 60 120 144; do
     check --fixed-fps "$fps" --script res://tests/frame_rate_test.gd -- "$fps"
     printf '%s\n' "$output"

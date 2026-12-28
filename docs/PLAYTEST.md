@@ -2,7 +2,9 @@
 
 ## Bot matches and settings
 
-Tap the gear, choose **Vs Bot** and select **New match**. Flick up and watch the red boundary move to the bottom for the bot. Try **Low** and **High** friction with similar swipes. Switch back with **2 Players**. Changing mode or target starts a fresh match after confirmation. Restart and rematch keep your settings until you close the game.
+Tap the gear, choose **Vs Bot** and select **New match**. Flick up and watch the red boundary move to the bottom for the bot. Try **Low** and **High** friction with similar swipes. Switch back with **2 Players**. Changing mode or target starts a fresh match after confirmation. Restart, rematch and relaunch keep the confirmed settings.
+
+The [settings replay](../tests/settings_test.gd) uses two headless Godot processes and an isolated preferences file. The second process opened a fresh 0–0 bot match at 21 points with Hard difficulty and Low friction. It verified that Cancel left the saved choices intact, a truncated file recovered the previous choices and a newer version was left untouched.
 
 Godot 4.7.2 passed the [bot replay](../tests/bot_test.gd) with synthetic input. It covered a 6-point target, the bot’s 7–0 finish after its extra point, a third-Off field goal, pausing, restart, changing friction during flight and returning to two seats. Across 600 seeded regular shots and 600 kicks per level, Easy made 155 touchdowns and 264 kicks, Medium made 272 and 414, and Hard made 434 and 549. The sample mixes starting marks and sideline handoffs across all three friction settings.
 

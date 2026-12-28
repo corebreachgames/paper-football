@@ -45,7 +45,7 @@ All modes use the same table and flick. The [decision log](DECISIONS.md) disting
 
 **Vs Bot.** The human opens upward. The bot takes the opposite seat, including all earned kicks. Show a single upright scoreboard with You and Bot. Omit the inverted edge and kick instructions. Easy, Medium and Hard change the precision of the bot’s aim and power. Both players use the same friction and scoring rules.
 
-**Settings.** Tap the gear to pause. Choose Low, Normal or High table friction and a target of 1–99 points. Changing the mode or target offers a new match with cleared scores. Difficulty and friction alone take effect on the next launch. Cancel resumes unchanged.
+**Settings.** Tap the gear to pause. Choose Low, Normal or High table friction and a target of 1–99 points. Changing the mode or target offers a new match with cleared scores. Difficulty and friction alone take effect on the next launch. Cancel resumes unchanged. Remember confirmed match settings on this device. On relaunch, start at 0–0 with the saved mode, difficulty, friction and target.
 
 **Winning score.** The default target is 42. Finish the earned kick before checking for a winner, even when a touchdown already reached the target. A field goal can also win. Show the final score and offer a rematch. Confirm mid-match restarts. Restart and rematch clear both scores, Off counts and pending kicks, then swap the opener. Players keep their original scoring edges.
 

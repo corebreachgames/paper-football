@@ -2,6 +2,7 @@ extends Node
 
 const Bot := preload("res://scripts/bot.gd")
 const Settings := preload("res://scripts/settings.gd")
+const Preferences := preload("res://scripts/preferences.gd")
 const FRICTION := [0.75, 1.0, 1.25]
 const Session := preload("res://scripts/match_session.gd")
 const Scoreboard := preload("res://scripts/scoreboard.gd")
@@ -12,6 +13,7 @@ const Phase := Session.Phase
 const Result := Session.Result
 const PAUSE_ICON := preload("res://assets/icons/pause.svg")
 
+var preferences := Preferences.new()
 var session := Session.new()
 var bot := Bot.new()
 var vs_bot := false
@@ -55,6 +57,13 @@ func _ready() -> void:
 	settings.canceled.connect(_close_settings)
 	settings.applied.connect(_apply_settings)
 	status.draw.connect(_draw_pause)
+	var saved := preferences.restore()
+	if not saved.is_empty():
+		vs_bot = saved.vs_bot
+		bot.difficulty = int(saved.difficulty) as Bot.Difficulty
+		session.target_score = int(saved.target_score)
+		_set_friction(int(saved.friction))
+		table.set_single_seat(vs_bot)
 	_handoff()
 
 
@@ -94,6 +103,8 @@ func _play_bot() -> void:
 
 func _open_settings() -> void:
 	settings.open(vs_bot, bot.difficulty, friction, session.target_score)
+	if not preferences.notice.is_empty():
+		settings.show_notice(preferences.notice)
 	_refresh()
 
 
@@ -103,15 +114,26 @@ func _close_settings() -> void:
 	gear.grab_focus()
 
 
+func _set_friction(index: int) -> void:
+	if friction == index:
+		return
+	friction = index
+	# A shot in flight keeps its original resource until the next handoff.
+	table.tuning = table.tuning.duplicate()
+	table.tuning.linear_deceleration = base_friction * FRICTION[friction]
+	if session.phase == Phase.READY:
+		table.ball.tuning = table.tuning
+
+
 func _apply_settings() -> void:
+	var result := preferences.save(settings.vs_bot, settings.level,
+		settings.friction_index, settings.target_score)
+	if result != OK:
+		var message := "Couldn’t save settings. Try again."
+		settings.show_notice(preferences.notice if result == ERR_UNAVAILABLE else message)
+		return
 	bot.difficulty = settings.level
-	if friction != settings.friction_index:
-		friction = settings.friction_index
-		# A shot in flight keeps its original resource until the next handoff.
-		table.tuning = table.tuning.duplicate()
-		table.tuning.linear_deceleration = base_friction * FRICTION[friction]
-		if session.phase == Phase.READY:
-			table.ball.tuning = table.tuning
+	_set_friction(settings.friction_index)
 	if settings.new_match:
 		bot_delay.stop()
 		vs_bot = settings.vs_bot

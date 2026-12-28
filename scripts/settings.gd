@@ -5,6 +5,7 @@ signal applied
 signal canceled
 
 const Bot := preload("res://scripts/bot.gd")
+const Preferences := preload("res://scripts/preferences.gd")
 const CARD := preload("res://assets/art/card.svg")
 const PEN := Color("#1d408c")
 const INK := Color("#1d2c42")
@@ -57,8 +58,8 @@ func _ready() -> void:
 	_body.add_child(_target_label)
 	var stepper := _row()
 	_button(stepper, "−").pressed.connect(func(): points.value -= 1)
-	points.min_value = 1
-	points.max_value = 99
+	points.min_value = Preferences.MIN_POINTS
+	points.max_value = Preferences.MAX_POINTS
 	points.step = 1
 	points.size_flags_horizontal = SIZE_EXPAND_FILL
 	points.size_flags_vertical = SIZE_EXPAND_FILL
@@ -95,6 +96,10 @@ func open(bot: bool, bot_level: int, drag: int, target: int) -> void:
 	_update_labels()
 	show()
 	mode.get_pressed_button().grab_focus()
+
+
+func show_notice(message: String) -> void:
+	_hint.text = message
 
 
 func _update_labels() -> void:
