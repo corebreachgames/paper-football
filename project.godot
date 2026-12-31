@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Paper Football"
-config/version="0.1.1"
+config/version="1.1.1"
 run/main_scene="res://scenes/match.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.055, 0.137, 0.212, 1)
