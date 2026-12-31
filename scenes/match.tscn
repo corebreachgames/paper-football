@@ -11,6 +11,7 @@
 
 [ext_resource type="Script" path="res://scripts/settings.gd" id="8_settings"]
 [ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="9_gear"]
+[ext_resource type="Script" path="res://scripts/start_menu.gd" id="10_start"]
 
 [sub_resource type="StyleBoxFlat" id="GearPaper"]
 bg_color = Color(1, 0.976, 0.906, 1)
@@ -283,3 +284,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("8_settings")
+
+[node name="StartMenu" type="CenterContainer" parent="HUD/Frame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("10_start")

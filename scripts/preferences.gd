@@ -28,7 +28,7 @@ func restore() -> Dictionary:
 			_newer_version = true
 			notice = "Settings need a newer app version."
 			return {}
-		if not _valid(data):
+		if not version is float or version != VERSION or not valid_options(data):
 			notice = "Invalid settings. Using defaults."
 			continue
 		_valid_primary = candidate == path
@@ -38,11 +38,10 @@ func restore() -> Dictionary:
 	return {}
 
 
-func _valid(data: Dictionary) -> bool:
+static func valid_options(data: Dictionary) -> bool:
 	var score: Variant = data.get("target_score")
 	# JSON parses all numbers as floats. Reject fractional values before casting.
-	return (data.get("version") is float and data.version == VERSION
-		and data.get("vs_bot") is bool
+	return (data.get("vs_bot") is bool
 		and data.get("difficulty") in [0.0, 1.0, 2.0]
 		and data.get("friction") in [0.0, 1.0, 2.0]
 		and score is float and score >= MIN_POINTS and score <= MAX_POINTS and floorf(score) == score)

@@ -24,6 +24,22 @@ var _next_regular := 0
 var _before_confirm := Phase.HANDOFF
 
 
+func restore_handoff(data: Dictionary) -> void:
+	target_score = int(data.target_score)
+	starter = int(data.starter)
+	player = int(data.player)
+	shot = int(data.shot) as Shot
+	for i in 2:
+		scores[i] = int(data.scores[i])
+		offs[i] = int(data.offs[i])
+	last_result = int(data.last_result) as Result
+	last_player = int(data.last_player)
+	last_points = int(data.last_points)
+	# A field goal leaves the kicker on offense. An extra point passes the turn.
+	_next_regular = 1 - player if shot == Shot.EXTRA_POINT else player
+	phase = Phase.HANDOFF
+
+
 func ready_up() -> bool:
 	if phase != Phase.HANDOFF:
 		return false

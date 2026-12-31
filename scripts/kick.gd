@@ -10,8 +10,10 @@ var left: float
 var right: float
 
 
-func _init(rng: RandomNumberGenerator, spacing: int) -> void:
-	left = rng.randi_range(SIDE_MARGIN, int(Football.TABLE.x) - SIDE_MARGIN - spacing)
+func _init(rng: RandomNumberGenerator, spacing: int, saved_left := -1) -> void:
+	left = saved_left
+	if saved_left < 0:
+		left = rng.randi_range(SIDE_MARGIN, int(Football.TABLE.x) - SIDE_MARGIN - spacing)
 	right = left + spacing
 
 

@@ -4,7 +4,9 @@ Run `godot --path .` for the local match or `godot --path . res://scenes/table.t
 
 Use `tools/mobile.py android-debug` or `tools/mobile.py ios-debug` on macOS. See [mobile builds](docs/MOBILE_BUILDS.md) for setup, device testing, signing and TestFlight preparation.
 
-To play solo, tap the gear, choose **Vs Bot**, then **New match**. You flick upward and the bot handles every downward shot. Choose Easy, Medium or Hard, change table friction, or set a target of 1–99 points. The first launch defaults to **2 Players**, Medium difficulty, Normal friction and 42 points. **Apply** and **New match** save your choices on this device. Reopening the game starts a fresh match with those settings.
+Choose **New game with a friend** for two players on one device or **New game with a bot** for solo play. **Continue** shows the opponent and score of the last unfinished match. The game saves locally after each shot. If the app closes mid-flick, retry that shot. Starting a new game replaces the saved match.
+
+Against the bot, you flick upward and the bot handles every downward shot. Tap the gear to switch opponents, choose Easy, Medium or Hard, change table friction, or set a target of 1–99 points. Defaults are Medium difficulty, Normal friction and 42 points. Confirmed settings stay on this device.
 
 In **2 Players**, Player 1 aims up and Player 2 aims down. Keep the table fixed. The arrow switches automatically after each result. After each short shot, the other player flicks from where the football stopped. Read the scores from either end. Play to the selected target with unlimited flicks and finish any earned kick before declaring the winner.
 

@@ -26,6 +26,10 @@ printf '%s\n' "$output" | grep -q '^lift,.*17\.28$'
 echo "Movement benchmark passed (96 traces)"
 check --script res://tests/match_test.gd
 printf '%s\n' "$output" | grep -E '^Match rules: [1-9][0-9]* complete games, 0 failures$'
+check --fixed-fps 60 --script res://tests/start_menu_test.gd
+printf '%s\n' "$output" | grep -E '^Start menu: 0 failures$'
+check --fixed-fps 60 --script res://tests/continue_test.gd
+printf '%s\n' "$output" | grep -E '^Continue: 0 failures$'
 check --fixed-fps 60 --script res://tests/match_scene_test.gd
 printf '%s\n' "$output" | grep -E '^Match scene: [1-9][0-9]* shots, 0 failures$'
 check --fixed-fps 60 --script res://tests/bot_test.gd

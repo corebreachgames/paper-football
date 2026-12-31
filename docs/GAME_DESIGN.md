@@ -41,11 +41,13 @@ All modes use the same table and flick. The [decision log](DECISIONS.md) disting
 
 **Practice.** Show touchdowns per regular flick and extra points made. The extra point also lets players practice the field-goal mechanic. With no opponent, Offs trigger no field goals. One tap resets the paper after a completed turn.
 
+**Opening popup.** Offer a new game with a friend or a bot. If a match is unfinished, offer **Continue** first with the opponent and score. Save the opening turn and each resolved shot on this device. Resume at the next playable flick, keeping the resting pose or pending goalposts. Repeat an interrupted shot. A new game replaces the save and a win clears it.
+
 **Pass-and-play.** Keep the phone upright and the table fixed. Player 1 opens toward the top. Player 2 attacks the bottom. Alternate one regular flick each, without a turn limit. A supported stop short of the active goal passes the exact position and angle to the opponent, including stops over the wrong edge. Show both scores and Off counts at each end, facing the player across the table. The scoring edge and kick prompt face the active player. The arrow beside the active player moves automatically after the brief result display. Flick again without a confirmation tap, including on bonus kicks.
 
 **Vs Bot.** The human opens upward. The bot takes the opposite seat, including all earned kicks. Show a single upright scoreboard with You and Bot. Omit the inverted edge and kick instructions. Easy, Medium and Hard change the precision of the bot’s aim and power. Both players use the same friction and scoring rules.
 
-**Settings.** Tap the gear to pause. Choose Low, Normal or High table friction and a target of 1–99 points. Changing the mode or target offers a new match with cleared scores. Difficulty and friction alone take effect on the next launch. Cancel resumes unchanged. Remember confirmed match settings on this device. On relaunch, start at 0–0 with the saved mode, difficulty, friction and target.
+**Settings.** Tap the gear to pause. Choose Low, Normal or High table friction and a target of 1–99 points. Changing the mode or target offers a new match with cleared scores. Difficulty and friction alone take effect on the next launch. Cancel resumes unchanged. Remember confirmed match settings on this device.
 
 **Winning score.** The default target is 42. Finish the earned kick before checking for a winner, even when a touchdown already reached the target. A field goal can also win. Show the final score and offer a rematch. Confirm mid-match restarts. Restart and rematch clear both scores, Off counts and pending kicks, then swap the opener. Players keep their original scoring edges.
 

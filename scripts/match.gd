@@ -2,7 +2,9 @@ extends Node
 
 const Bot := preload("res://scripts/bot.gd")
 const Settings := preload("res://scripts/settings.gd")
+const StartMenu := preload("res://scripts/start_menu.gd")
 const Preferences := preload("res://scripts/preferences.gd")
+const MatchSave := preload("res://scripts/match_save.gd")
 const FRICTION := [0.75, 1.0, 1.25]
 const Session := preload("res://scripts/match_session.gd")
 const Scoreboard := preload("res://scripts/scoreboard.gd")
@@ -14,6 +16,8 @@ const Result := Session.Result
 const PAUSE_ICON := preload("res://assets/icons/pause.svg")
 
 var preferences := Preferences.new()
+var checkpoint := MatchSave.new()
+var next_posts: Table.Kick
 var session := Session.new()
 var bot := Bot.new()
 var vs_bot := false
@@ -21,6 +25,7 @@ var friction := 1
 var bot_delay := Timer.new()
 @onready var gear: Button = %Gear
 @onready var settings: Settings = %Settings
+@onready var start_menu: StartMenu = %StartMenu
 @onready var table: Table = $Table
 @onready var base_friction := table.tuning.linear_deceleration
 @onready var hud: CanvasLayer = $HUD
@@ -63,7 +68,48 @@ func _ready() -> void:
 		bot.difficulty = int(saved.difficulty) as Bot.Difficulty
 		session.target_score = int(saved.target_score)
 		_set_friction(int(saved.friction))
-		table.set_single_seat(vs_bot)
+	start_menu.human.pressed.connect(_choose_opponent.bind(false))
+	start_menu.bot.pressed.connect(_choose_opponent.bind(true))
+	start_menu.resume.pressed.connect(_continue_match)
+	checkpoint.restore(table.tuning.post_spacing)
+	table.set_single_seat(true)
+	_refresh()
+	start_menu.open(checkpoint.data, checkpoint.notice, vs_bot)
+
+
+func _continue_match() -> void:
+	var saved := checkpoint.data
+	vs_bot = saved.vs_bot
+	bot.difficulty = int(saved.difficulty) as Bot.Difficulty
+	_set_friction(int(saved.friction))
+	session.restore_handoff(saved)
+	table.set_single_seat(vs_bot)
+	if session.plays_from_rest():
+		table.ball.center = Vector2(saved.x, saved.y)
+		table.ball.angle = saved.angle
+		table.ball.state = Football.State.SHORT
+	elif session.shot != Shot.REGULAR:
+		next_posts = Table.Kick.new(table.kick_rng, table.tuning.post_spacing, int(saved.left))
+	start_menu.hide()
+	_handoff()
+
+
+func _choose_opponent(play_bot: bool) -> void:
+	if play_bot != vs_bot:
+		var result := preferences.save(play_bot, bot.difficulty, friction, session.target_score)
+		if result != OK and result != ERR_UNAVAILABLE:
+			preferences.notice = "Couldn’t save the selected mode."
+	start_menu.hide()
+	_new_match(play_bot, session.target_score)
+
+
+func _new_match(play_bot: bool, target: int) -> void:
+	bot_delay.stop()
+	vs_bot = play_bot
+	session = Session.new()
+	session.target_score = target
+	table.set_single_seat(vs_bot)
+	_save_turn()
 	_handoff()
 
 
@@ -88,8 +134,20 @@ func _on_layout(fit: Transform2D) -> void:
 
 func _handoff() -> void:
 	if session.ready_up():
-		table.prepare_shot(session.shot != Shot.REGULAR, session.player == 1, session.plays_from_rest())
+		table.prepare_shot(next_posts, session.player == 1, session.plays_from_rest())
 	_refresh()
+
+
+func _save_turn() -> void:
+	if session.phase == Phase.COMPLETE:
+		checkpoint.clear()
+		return
+	# Pick the next target before the result hold so closing during it preserves the kick.
+	next_posts = null
+	if session.shot != Shot.REGULAR:
+		next_posts = Table.Kick.new(table.kick_rng, table.tuning.post_spacing)
+	checkpoint.capture(session, vs_bot, table.ball, next_posts)
+	checkpoint.write(bot.difficulty, friction)
 
 
 func _bot_turn() -> bool:
@@ -105,6 +163,8 @@ func _open_settings() -> void:
 	settings.open(vs_bot, bot.difficulty, friction, session.target_score)
 	if not preferences.notice.is_empty():
 		settings.show_notice(preferences.notice)
+	elif not checkpoint.notice.is_empty():
+		settings.show_notice(checkpoint.notice)
 	_refresh()
 
 
@@ -135,14 +195,10 @@ func _apply_settings() -> void:
 	bot.difficulty = settings.level
 	_set_friction(settings.friction_index)
 	if settings.new_match:
-		bot_delay.stop()
-		vs_bot = settings.vs_bot
-		session = Session.new()
-		session.target_score = settings.target_score
-		table.set_single_seat(vs_bot)
 		settings.hide()
-		_handoff()
+		_new_match(settings.vs_bot, settings.target_score)
 	else:
+		checkpoint.write(bot.difficulty, friction)
 		_close_settings()
 
 
@@ -150,6 +206,7 @@ func _on_action() -> void:
 	if session.restart():
 		bot_delay.stop()
 		hold.stop()
+		_save_turn()
 		_handoff()
 
 
@@ -180,6 +237,7 @@ func _on_kick(good: bool) -> void:
 
 
 func _show_result() -> void:
+	_save_turn()
 	if session.last_points > 0:
 		table.feedback.score(Table.ORIGIN + table.ball.center, Table.DESIGN.x,
 			session.last_points, table.kicking)
@@ -225,7 +283,7 @@ func _refresh() -> void:
 	var confirming := phase == Phase.CONFIRM_RESTART
 	var complete := phase == Phase.COMPLETE
 	var holding := not hold.is_stopped()
-	var paused := confirming or settings.visible
+	var paused := confirming or settings.visible or start_menu.visible
 	var ready := phase == Phase.READY and not paused
 	bot_delay.paused = paused
 	if ready and _bot_turn() and bot_delay.is_stopped():
@@ -237,7 +295,9 @@ func _refresh() -> void:
 	table.queue_redraw()
 	var active := _active_player()
 	top_scores.refresh(session, active, vs_bot)
-	bottom_scores.visible = not vs_bot
+	top_scores.visible = not start_menu.visible
+	status.visible = not start_menu.visible
+	bottom_scores.visible = not vs_bot and not start_menu.visible
 	if not vs_bot:
 		bottom_scores.refresh(session, active, false)
 

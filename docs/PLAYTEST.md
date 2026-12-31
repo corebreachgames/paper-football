@@ -1,5 +1,13 @@
 # Paper Football · Playtest notes
 
+## Opponent popup and Continue
+
+Godot 4.7.2 passed the [popup](../tests/start_menu_test.gd) and [Continue](../tests/continue_test.gd) replays with synthetic input. They covered both new-game choices, keyboard navigation, replaying an interrupted flick, rotated handoffs, both bonus kicks, invalid saves and clearing Continue after a win. The [settings replay](../tests/settings_test.gd) reopened a bot turn in a second process and verified the bot waited for Continue.
+
+A separate headless test killed the game process with SIGKILL during a local extra point. Relaunch restored the 6–0 score and the left post at x = 244. Making the kick gave Player 1 seven points and passed play to Player 2.
+
+Embedded captures verified the popup at [360 × 640](../screenshots/opponents/360x640/continue-bot.png), [390 × 844](../screenshots/opponents/390x844/continue-local.png) and [768 × 1024](../screenshots/opponents/768x1024/opponents.png). Physical phone input and OS termination on Android and iOS remain untested.
+
 ## Bot matches and settings
 
 Tap the gear, choose **Vs Bot** and select **New match**. Flick up and watch the red boundary move to the bottom for the bot. Try **Low** and **High** friction with similar swipes. Switch back with **2 Players**. Changing mode or target starts a fresh match after confirmation. Restart, rematch and relaunch keep the confirmed settings.

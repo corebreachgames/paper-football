@@ -34,7 +34,7 @@ func _initialize() -> void:
 func _finalize() -> void:
 	if profile.is_empty():
 		return
-	for suffix in ["", ".tmp", ".bak"]:
+	for suffix in ["", ".tmp", ".bak", ".match", ".match.tmp"]:
 		if FileAccess.file_exists(profile + suffix):
 			DirAccess.remove_absolute(profile + suffix)
 
@@ -42,15 +42,27 @@ func _finalize() -> void:
 func _start_game() -> void:
 	game = (load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene).instantiate()
 	game.preferences.path = profile
+	game.checkpoint.path = profile + ".match"
 	root.add_child(game)
 	game.table.kick_rng.seed = 2103
 	await process_frame
 	await process_frame
+	var menu := game.start_menu
+	_check(menu.visible and not game.table.is_processing_input(), "Choose an opponent before playing")
+	_check(not game.gear.visible and not game.restart.visible and game.bot_delay.is_stopped(),
+		"Only opponent choices available")
+	for button: Button in [menu.human, menu.bot]:
+		_check(game.table.safe_area.encloses(_bounds(button)), "Reachable " + button.text)
+	_flick(SHORT)
+	_check(game.session.phase == Phase.HANDOFF and game.table.ball.state == Football.State.READY,
+		"Opening popup blocks flicks")
 
 
 func _load_game() -> void:
 	await _start_game()
-	_check(not game.card.visible and game.table.is_processing_input(), "Opening flick needs no tap")
+	await _click(game.start_menu.human)
+	_check(not game.start_menu.visible and not game.vs_bot, "Friend plays from the opposite end")
+	_check(not game.card.visible and game.table.is_processing_input(), "Ready after choosing a friend")
 	_check(game.session.player == 0 and game.session.phase == Phase.READY, "Player one starts")
 	_check(not game.table.reset.visible, "Practice reset hidden")
 	var area := game.table.safe_area

@@ -108,8 +108,8 @@ func set_single_seat(enabled: bool) -> void:
 	_layout()
 
 
-func prepare_shot(is_kick: bool, down: bool, from_rest: bool) -> void:
-	target = Kick.new(kick_rng, tuning.post_spacing) if is_kick else null
+func prepare_shot(posts: Kick, down: bool, from_rest: bool) -> void:
+	target = posts
 	_kick_decided = false
 	if from_rest:
 		flick.cancel()
